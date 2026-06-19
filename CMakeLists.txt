@@ -37,7 +37,6 @@ add_subdirectory(src/date)
 add_subdirectory(src/app)
 add_subdirectory(src/memory)
 add_subdirectory(src/dsa)
-add_subdirectory(src/soa_ecs)
 
 if (${PROJECT_NAME}_BUILD_TESTS)
     enable_testing()
