@@ -18,13 +18,13 @@ template <typename T>
 class DynamicArray {
    private:
     T*     data;
-    size_t cap;
-    size_t sz;
+    size_t capacity;
+    size_t m_size;
 
     void resize() {
-        cap *= 2;
-        T* newData = new T[cap];
-        for (size_t i = 0; i < sz; ++i) {
+        capacity *= 2;
+        T* newData = new T[capacity];
+        for (size_t i = 0; i < m_size; ++i) {
             newData[i] = data[i];  // Copy elements to the new contiguous memory block
         }
         delete[] data;  // Clean up old memory block
@@ -32,20 +32,20 @@ class DynamicArray {
     }
 
    public:
-    DynamicArray() : cap(4), sz(0) { data = new T[cap]; }
+    DynamicArray() : capacity(4), m_size(0) { data = new T[capacity]; }
 
     ~DynamicArray() { delete[] data; }
 
     void push_back(const T& val) {
-        if (sz == cap) {
+        if (m_size == capacity) {
             resize();
         }
-        data[sz++] = val;
+        data[m_size++] = val;
     }
 
     T&       operator[](size_t idx) { return data[idx]; }
     const T& operator[](size_t idx) const { return data[idx]; }
-    size_t   size() const { return sz; }
+    size_t   size() const { return m_size; }
 };
 
 /**

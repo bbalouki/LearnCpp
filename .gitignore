@@ -4,3 +4,4 @@ build/
 install/
 CMakeUserPresets.json
 *-workspace
+main.cpp

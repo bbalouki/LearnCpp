@@ -105,14 +105,16 @@ function build() {
 }
 
 # Compile c++ code
-# Usage: compile [-c|--compiler COMPILER] [output_name] [linker_flags...]
+# Usage: compile [-c|--compiler COMPILER] [-s|--source PATH] [output_name] [linker_flags...]
 #   COMPILER: g++ (default) or clang++
+#   PATH: A single C++ file to compile OR a directory to search for .cpp files (default: ".")
 #   output_name: Optional name for the executable (default: "Program")
 #   linker_flags: Any additional flags to pass to the linker (e.g., -lsfml-graphics)
 function compile() {
     local compiler="g++"
+    local debug_flag="-ggdb"
+    local source_path="."
     local output_file="Program"
-
     local linker_flags=() 
 
     while [[ $# -gt 0 ]]; do
@@ -127,6 +129,19 @@ function compile() {
                     return 1
                 fi
                 compiler="$2"
+                if [[ "$compiler" == "clang++" ]]; then
+                    debug_flag="-g"
+                else
+                    debug_flag="-ggdb"
+                fi
+                shift 2
+                ;;
+            -s|--source)
+                if [ -z "$2" ]; then
+                    echo "Error: --source option requires a file or directory path." >&2
+                    return 1
+                fi
+                source_path="$2"
                 shift 2
                 ;;
             -*)
@@ -142,17 +157,27 @@ function compile() {
         esac
     done
 
-    local sources
-    mapfile -d '' sources < <(find . -name "*.cpp" -print0)
+    local sources=()
+    if [ -f "$source_path" ]; then
+        sources+=("$source_path")
+    elif [ -d "$source_path" ]; then
+        mapfile -d '' sources < <(find "$source_path" -name "*.cpp" -print0)
+    else
+        echo "Error: '$source_path' is not a valid file or directory." >&2
+        return 1
+    fi
+
     if [ ${#sources[@]} -eq 0 ]; then
-        echo "No .cpp files found!"
+        echo "No .cpp files found in '$source_path'!"
         return 1
     fi
 
     echo "Using compiler: $compiler"
+    echo "Compiling from: $source_path"
+    
     local cxx_flags=(
         -std=c++23
-        -ggdb
+        "$debug_flag"
         -Werror
         -Wshadow
         -Wall

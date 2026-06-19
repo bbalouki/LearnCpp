@@ -202,8 +202,9 @@ function build {
 # -----------------------------------------------------------------------------
 # Function: compile
 # .DESCRIPTION
-#   Directly compiles all C++ source files in the current directory and its
-#   subdirectories using the Microsoft Visual C++ (MSVC) compiler (cl.exe).
+#   Directly compiles modern C++ source files using the Microsoft Visual C++
+#   (MSVC) compiler (cl.exe). It can target a single file or recursively 
+#   search a specified directory.
 #
 #   This function is a simple script for small projects that do not use a
 #   build system like CMake. It provides a quick way to compile an executable
@@ -215,9 +216,12 @@ function build {
 #   running the vcvarsall.bat script. Otherwise, `cl.exe` will not be found.
 #
 # .EXAMPLE
-#   compile [output_name] [linker_flags...]
+#   compile [-Source <path>] [output_name] [linker_flags...]
 #
 # Arguments:
+#   -Source        (Optional) A single C++ file to compile OR a directory
+#                  to search for .cpp files (default: ".").
+#
 #   output_name    (Optional) The name for the final executable.
 #                  Defaults to "Program.exe". The .exe extension is added
 #                  automatically if omitted.
@@ -226,49 +230,72 @@ function build {
 #                   such as library files (e.g., user32.lib).
 #
 # Key Behavior:
-#   - Cleans the 'build' directory completely before starting.
-#   - Finds all .cpp files recursively.
+#   - Finds all .cpp files recursively (or compiles the specified single file).
+#   - Cleans the 'build' directory completely before starting (if sources are found).
 #   - Hardcodes the output directory to 'build\Debug'.
 #   - Compiles with MSVC-specific flags for debugging (/Zi), C++ standard
 #     (/std:c++latest), and strict warnings (/W4 /WX).
 #   - Cleans up generated program database (.pdb) files from the root folder.
 #
 # .EXAMPLE
-#   # Compile all .cpp files into "build\Debug\Program.exe"
+#   # Compile all .cpp files in current directory into "build\Debug\Program.exe"
 #   compile
 #
-#   # Compile into "build\Debug\my_app.exe"
-#   compile my_app
+#   # Compile all .cpp files in the "src" directory into "build\Debug\my_app.exe"
+#   compile -Source "src" my_app
+#
+#   # Compile a single file into "build\Debug\test.exe"
+#   compile -Source "main.cpp" test
 #
 #   # Compile and link against the user32.lib and gdi32.lib Windows libraries
 #   compile my_win_app user32.lib gdi32.lib
 # -----------------------------------------------------------------------------
 function compile {
-    $sources = ls -Recurse -Filter *.cpp
+    param(
+        [string]$Source = ".",
 
-    if ($sources.Count -eq 0) {
-        Write-Host "No .cpp files found!"
+        [Parameter(Position=0)]
+        [string]$OutputFile = "Program.exe",
+
+        [Parameter(ValueFromRemainingArguments=$true)]
+        [string[]]$LinkerFlags
+    )
+
+    # Resolve and validate source files
+    $sourcePaths = @()
+    if (Test-Path -Path $Source -PathType Leaf) {
+        # Input is a single file - wrap path in quotes to handle spaces
+        $sourcePaths += "`"$( (Get-Item $Source).FullName )`""
+    } elseif (Test-Path -Path $Source -PathType Container) {
+        # Input is a directory - find all .cpp files recursively
+        $sources = Get-ChildItem -Path $Source -Recurse -Filter *.cpp
+        if ($sources.Count -eq 0) {
+            Write-Host "No .cpp files found in: $Source" -ForegroundColor Red
+            return
+        }
+        foreach ($file in $sources) {
+            $sourcePaths += "`"$($file.FullName)`""
+        }
+    } else {
+        Write-Host "Error: '$Source' is not a valid file or directory." -ForegroundColor Red
         return
     }
-    $sourcePaths = $sources.FullName -join " "
+
+    # Clean and prepare build directory
     if (Test-Path "build") {
         rm -Recurse -Force "build"
     }
-    $OutputFile = "Program.exe"
     $OutputDir = "build\Debug"
     New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 
-    if ($args.Count -gt 0) {
-        $OutputFile = $args[0]
-        $args = $args[1..$args.Length]
-    }
-
+    # Ensure output file ends with .exe extension
     if (-not $OutputFile.ToLower().EndsWith(".exe")) {
         $OutputFile += ".exe"
     }
 
     $FullOutputPath = Join-Path $OutputDir $OutputFile
-    $LinkerFlags = $args -join " "
+    $sourcePathsJoined = $sourcePaths -join " "
+    $LinkerFlagsJoined = $LinkerFlags -join " "
 
     $clArguments = @(
         "/nologo",
@@ -281,21 +308,22 @@ function compile {
         "/WX",              # Treats all warnings as errors
         "/permissive-",     # Sets standard-conformance mode
         "/options:strict",
-        $sourcePaths,
-        $LinkerFlags,
+        $sourcePathsJoined,
+        $LinkerFlagsJoined,
         "/Fo:`"$OutputDir`"\",
         "/Fe:`"$FullOutputPath`""
     )
+    
     $clCommand = "cl " + ($clArguments -join " ")
     Invoke-Expression $clCommand
 
     if ($? -and (Test-Path $FullOutputPath) -and ($FullOutputPath.ToLower().EndsWith(".exe"))) {
         Write-Host "Compilation successful!" -ForegroundColor Green
         Write-Host "Program: $FullOutputPath"
-
     } else {
         Write-Host "Compilation failed!" -ForegroundColor Red
     }
+    
     # Clean up PDB files from the project root
     Remove-Item "*.pdb" -ErrorAction SilentlyContinue
 }

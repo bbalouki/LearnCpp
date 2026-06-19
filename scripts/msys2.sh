@@ -30,10 +30,11 @@ coni() {
 }
 
 # -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 # Function: compile
 # Description:
-#   Directly compiles all C++ source files found in the current directory and
-#   its subdirectories into a single executable.
+#   Directly compiles modern C++ source files into a single executable.
+#   It can target a single file or search a specified directory.
 #
 #   This function is a simple, self-contained build script for small projects
 #   that do not use a formal build system like CMake. It is specifically
@@ -42,9 +43,12 @@ coni() {
 #   active subsystem ($MSYSTEM variable).
 #
 # Usage:
-#   compile [output_name] [linker_flags...]
+#   compile [-s|--source PATH] [output_name] [linker_flags...]
 #
 # Arguments:
+#   -s|--source    (Optional) A single C++ file to compile OR a directory
+#                  to search for .cpp files (default: ".").
+#
 #   output_name    (Optional) The name for the final executable.
 #                  Defaults to "Program". The .exe extension is handled
 #                  automatically and should not be included.
@@ -53,34 +57,71 @@ coni() {
 #                   such as library links (e.g., -lsfml-graphics).
 #
 # Key Behavior:
-#   - Cleans the 'build' directory completely before starting.
 #   - Auto-detects the compiler based on the MSYS2 environment:
 #     - UCRT64:  Uses g++.exe
 #     - CLANG64: Uses clang++.exe
 #   - Compiles with a strict set of modern C++23 flags.
-#   - Places the final executable inside the 'build' directory.
+#   - Cleans and places the final executable inside the 'build' directory.
 #
 # Examples:
-#   # Compile all .cpp files into "build/Program.exe"
+#   # Compile all .cpp files in current directory into "build/Program.exe"
 #   compile
 #
-#   # Compile into "build/my_app.exe"
-#   compile my_app
+#   # Compile all .cpp files in "src" directory into "build/my_app.exe"
+#   compile -s src my_app
+#
+#   # Compile a single file "main.cpp" into "build/test.exe"
+#   compile -s main.cpp test
 #
 #   # Compile and link against the Raylib library
 #   compile game -lraylib -lopengl32 -lgdi32 -lwinmm
 # -----------------------------------------------------------------------------
 function compile() {
     echo "MSYSTEM=$MSYSTEM"
-    rm -rf build
 
-    local -a SOURCES
-    while IFS= read -r -d '' file; do
-        SOURCES+=("$file")
-    done < <(find . -name "*.cpp" -print0)
+    local source_path="."
+    local output_file="Program"
+    local -a LINKER_FLAGS=()
+
+    # Parse arguments
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -s|--source)
+                if [ -z "$2" ]; then
+                    echo "Error: --source option requires an argument." >&2
+                    return 1
+                fi
+                source_path="$2"
+                shift 2
+                ;;
+            -*)
+                LINKER_FLAGS+=("$1")
+                shift
+                ;;
+            *)
+                output_file="${1%.exe}"
+                shift
+                LINKER_FLAGS+=("$@")
+                break
+                ;;
+        esac
+    done
+
+    # Collect source files
+    local -a SOURCES=()
+    if [ -f "$source_path" ]; then
+        SOURCES+=("$source_path")
+    elif [ -d "$source_path" ]; then
+        while IFS= read -r -d '' file; do
+            SOURCES+=("$file")
+        done < <(find "$source_path" -name "*.cpp" -print0)
+    else
+        echo "Error: '$source_path' is not a valid file or directory." >&2
+        return 1
+    fi
 
     if [ ${#SOURCES[@]} -eq 0 ]; then
-        echo "Error: No .cpp files found." >&2
+        echo "Error: No .cpp files found in '$source_path'." >&2
         return 1
     fi
 
@@ -99,12 +140,15 @@ function compile() {
         *) echo "Unsupported MSYSTEM=$MSYSTEM"; return 1 ;;
     esac
 
-    local output_file="Program"
-    if [[ -n "$1" && "$1" != -* ]]; then
-        output_file="${1%.exe}"
-        shift
+    # Ensure -lstdc++exp is linked on UCRT64
+    if [[ "$MSYSTEM" == "UCRT64" ]]; then
+        LINKER_FLAGS+=("-lstdc++exp")
     fi
-    local -a LINKER_FLAGS=("$@")
+
+    # Clean and prepare build folder
+    rm -rf build
+    mkdir -p build
+    local OUTPUT_FILE="build/${output_file}"
 
     local -a CXX_FLAGS=(
         -std=c++23
@@ -119,10 +163,9 @@ function compile() {
         -Wpedantic
     )
 
-    mkdir -p build
-    local OUTPUT_FILE="build/${output_file}"
-
     echo "--- Compiling with $COMPILER "
+    echo "--- Source target: $source_path"
+    
     if "$COMPILER" "${CXX_FLAGS[@]}" "${SOURCES[@]}" "${LINKER_FLAGS[@]}" -o "$OUTPUT_FILE"; then
         echo "Compilation successful!"
         echo "Executable: ${OUTPUT_FILE}.exe"
