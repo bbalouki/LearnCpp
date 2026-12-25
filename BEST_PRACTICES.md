@@ -1,6 +1,6 @@
 # Modern C++ Best Practices
 
-> Compiled from: LearnCpp.com · StudyPlan.dev (Intro, Pro C++, CMake) · C++ Core Guidelines (Stroustrup & Sutter) · Google C++ Style Guide · Herb Sutter & Andrei Alexandrescu _C++ Coding Standards_ · cppreference.com
+> Compiled from: LearnCpp.com · StudyPlan.dev (Intro, Pro C++, CMake) · CMakeless documentation · C++ Core Guidelines (Stroustrup & Sutter) · Google C++ Style Guide · Herb Sutter & Andrei Alexandrescu _C++ Coding Standards_ · cppreference.com
 
 ---
 
@@ -16,7 +16,7 @@
 8. [Templates & Generic Programming](#8-templates--generic-programming)
 9. [Concurrency & Parallelism](#9-concurrency--parallelism)
 10. [Performance & Optimization](#10-performance--optimization)
-11. [Project Structure & Build System (CMake)](#11-project-structure--build-system-cmake)
+11. [Project Structure & Build System (CMakeless)](#11-project-structure--build-system-cmakeless)
 12. [Testing](#12-testing)
 13. [Tooling & Static Analysis](#13-tooling--static-analysis)
 14. [Deployment & CI/CD](#14-deployment--cicd)
@@ -27,12 +27,12 @@
 ## 1. Language Standard & Compiler Setup
 
 - Target **C++17 at minimum**; prefer C++20 or C++23 for new projects to unlock concepts, ranges, modules, coroutines, and `std::format`.
-- Explicitly set the language standard in your build system (e.g., `set(CMAKE_CXX_STANDARD 20)` in CMake) so it never falls back silently to an older standard.
-- **Disable non-standard compiler extensions** (`-pedantic` / `set(CMAKE_CXX_EXTENSIONS OFF)`) to keep code portable across GCC, Clang, and MSVC.
-- Enable the **highest practical warning level**: `-Wall -Wextra -Wconversion -Wsign-conversion -Weffc++` (GCC/Clang) or `/W4` (MSVC).
-- **Treat warnings as errors** (`-Werror` / `/WX`) so warning debt never accumulates; if a warning must be suppressed, document it explicitly with `[[gsl::suppress(...)]]`.
-- Maintain a **separate debug build** (no optimisations, full debug info) and a **release build** (`-O2`/`-O3`, `NDEBUG`) , never ship debug binaries.
-- Know and check **which language standard your compiler is actually using** before relying on new features.
+- Set the language standard once, in the project description: `Project("myapp", cpp_std=20)` in `cmakelessfile.py`. Every target then requires it, so nothing falls back silently to an older standard; a single target can differ with `target.cpp_std = 17`.
+- **Avoid non-standard compiler extensions** to keep code portable across GCC, Clang, and MSVC: `warnings="strict"` adds `-pedantic` (GCC/Clang) and `/permissive-` (MSVC), which report them.
+- Enable the **highest practical warning level**: `warnings="strict"` gives `-Wall -Wextra -Wconversion -Wsign-conversion -pedantic` (GCC/Clang) or `/W4 /permissive-` (MSVC), and `warnings="max"` adds `-Wshadow`, `-Wold-style-cast`, `-Wnull-dereference`, and their MSVC counterparts. Downloaded dependencies are exempt, so only your own code is held to it.
+- **Treat warnings as errors** (`project.warnings_as_errors = True`) so warning debt never accumulates; if a warning must be suppressed, document it explicitly with `[[gsl::suppress(...)]]`.
+- Maintain a **separate debug build** (`Preset("debug", optimize="none")`) and a **release build** (`Preset("release", optimize="release", lto=True)`) , never ship debug binaries.
+- Know and check **which language standard your compiler is actually using** before relying on new features: `cmakeless doctor` lists the compiler it found, and `cmakeless build -v` shows the real command lines.
 - Ensure your compiler supports the features you use; consult cppreference.com "Compiler support" tables when targeting older toolchains.
 
 ---
@@ -44,7 +44,7 @@
 - Use snake_case for variable and function names and PascalCase for class and struct names.
 - Always use std::print or std::println and std::format for output and formatting.
 - All Variables, Constants, Free Functions, Member Functions, Member Variables and other symbols must be at least 3 characters long.
-- Use a **consistent, team-agreed naming convention** and enforce it with `clang-format`; commit the `.clang-format` file to version control.
+- Use a **consistent, team-agreed naming convention** and enforce it with clang-tidy's `readability-identifier-naming` check in a committed `.clang-tidy`; leave layout to `cmakeless format`, which needs no configuration file and respects your `.clang-format` when there is one.
 - Prefer **clear, descriptive names** over abbreviations , code is read far more often than it is written.
 - Give **every entity (variable, function, class, namespace, module) one well-defined responsibility** and name it accordingly.
 - Use `snake_case` for variables and functions, `PascalCase` for types and classes, `SCREAMING_SNAKE_CASE` for macros and compile-time constants (or `constexpr` values instead of macros entirely).
@@ -88,7 +88,7 @@
 - Use **move semantics** (`std::move`, `&&`) when transferring ownership of large objects to avoid unnecessary deep copies; never use `std::move` on a `const` object.
 - Prefer **standard library containers** (`std::vector`, `std::map`, `std::unordered_map`, etc.) over manual dynamic arrays , they are RAII-compliant and use allocators correctly.
 - **Never allocate more than one resource in a single statement**; split multi-resource allocations across separate lines to keep exception safety.
-- Detect memory leaks during development with **AddressSanitizer** (`-fsanitize=address`) or Valgrind; treat every reported leak as a defect.
+- Detect memory errors and leaks during development with `cmakeless check`, which runs the tests under **AddressSanitizer** by default and under Valgrind with `Quality(memcheck=True)` (Linux); treat every report as a defect.
 - Never use Raw pointers and C-style arrays unless dealing with legacy code or specific performance requirements.
 - Never use `new` and `delete` directly in application code; use smart pointers or other RAII mechanisms instead.
 
@@ -170,12 +170,13 @@
 - Use **`std::condition_variable`** with a predicate lambda to avoid spurious wake-ups: `cv.wait(lock, []{ return ready; })`.
 - Pass **small, trivially copyable data between threads by value** to avoid data races; use `std::shared_ptr` when threads must share heap-allocated data.
 - Consider **lock-free design** or immutable data structures when contention profiling shows mutex overhead is significant.
+- Test threaded code under **ThreadSanitizer**: `Quality(threads=True)` makes `cmakeless check` run the suite a second time to find data races (GCC and Clang, on Linux and macOS).
 
 ---
 
 ## 10. Performance & Optimization
 
-- **Profile before optimising**: measure with a real profiler (perf, VTune, Instruments) to find the actual bottleneck; premature optimisation is the root of much evil.
+- **Profile before optimising**: measure with a real profiler to find the actual bottleneck; premature optimisation is the root of much evil. `cmakeless perf myapp -- args` builds with optimisation and debug symbols, then runs whichever of samply, perf, or Callgrind is installed; VTune and Instruments work on the same binary.
 - Avoid **"gratuitous pessimisation"**: simple patterns like passing large objects by value, unnecessary copies in loops, or `new`/`delete` in hot paths are correctible without sacrificing readability.
 - Prefer **`std::vector`** over other containers for contiguous, cache-friendly memory layout; prefer algorithms that iterate sequentially.
 - Access **memory predictably and sequentially**; random access patterns cause cache misses that dominate runtime in modern architectures.
@@ -185,40 +186,75 @@
 - Rely on the **static type system** for performance: strong types enable compiler optimisations that are impossible with `void*` or type-erased interfaces.
 - Use **`constexpr`** and compile-time computation to move work from runtime to compile time wherever correct and readable.
 - Prefer **standard library algorithms** (`std::sort`, `std::find_if`, `std::transform`, etc.) over hand-written loops , they are well-optimised and convey intent clearly.
-- Enable and use **link-time optimisation (LTO)** and **profile-guided optimisation (PGO)** in release builds for production software.
+- Enable and use **link-time optimisation** (`Preset("release", optimize="release", lto=True)`) and **profile-guided optimisation** (`cmakeless pgo --train "<command>"`, GCC and Clang) in release builds for production software.
 - Measure the **actual binary size and startup time** for embedded or mobile targets, not just runtime throughput.
 
 ---
 
-## 11. Project Structure & Build System (CMake)
+## 11. Project Structure & Build System (CMakeless)
 
-- Use **CMake as the build system** for all non-trivial C++ projects; it is the industry standard for cross-platform builds and is understood by all major IDEs.
-- Require a **minimum CMake version** at the top of every `CMakeLists.txt`: `cmake_minimum_required(VERSION 3.25)` (or newer).
-- Adopt the **modern, target-centric CMake paradigm**: use `target_include_directories()`, `target_compile_options()`, and `target_link_libraries()` with `PRIVATE`/`PUBLIC`/`INTERFACE` scopes instead of the old global `include_directories()` / `add_definitions()`.
-- Organise a project as a **tree of CMake targets** (executables, static libraries, shared libraries, interface libraries); each target encapsulates its own dependencies and compile requirements.
-- Never hardcode **absolute paths** in CMakeLists.txt; use CMake variables (`${CMAKE_SOURCE_DIR}`, `${PROJECT_SOURCE_DIR}`) and generator expressions.
-- Use **`FetchContent`** (CMake ≥ 3.11) or a package manager (vcpkg, Conan) to manage third-party dependencies reproducibly, rather than committing vendored source trees.
-- Use **`find_package()`** with version requirements and `REQUIRED` to locate system-installed libraries and fail loudly if they are missing.
-- Separate build artefacts from source with **out-of-source builds**: always run CMake from a `build/` directory, never from the source root.
-- Define and share **CMake Presets** (`CMakePresets.json`) for common configurations (Debug, Release, RelWithDebInfo, Sanitizers) so all team members use identical flags.
-- Enable **`CMAKE_EXPORT_COMPILE_COMMANDS=ON`** to generate `compile_commands.json` for IDE integration and static analysis tools (clang-tidy, clangd).
-- Design libraries to be **installable and consumable as packages** using `install()` and CMake's package config files so downstream projects can `find_package()` them.
-- Use a **consistent directory layout**: e.g., `src/`, `include/`, `tests/`, `docs/`, `cmake/`, and `third_party/` at the project root.
+Use **[CMakeless](https://github.com/bbalouki/cmakeless)** (1.3 or newer) to drive the project. You describe it in one Python file, `cmakelessfile.py`; CMakeless writes the CMake, and runs CMake, the compiler, the tests, and every checker for you. CMake stays underneath, so IDEs and other CMake projects keep working.
+
+```python
+from cmakeless import Preset, Project, Quality
+
+project = Project(
+    "myapp",
+    version="1.0.0",
+    cpp_std=20,
+    warnings="strict",
+    quality=Quality(),
+)
+project.warnings_as_errors = True
+
+core = project.add_library("core", sources=["src/core/*.cpp"], public_headers="include/")
+core.depends("fmt/10.2.1")
+
+app = project.add_executable("myapp", sources=["src/main.cpp"])
+app.link(core)
+
+tests = project.add_test("core_tests", sources=["tests/*.cpp"])
+tests.link(core)
+
+project.add_preset(Preset("debug", optimize="none"))
+project.add_preset(Preset("release", optimize="release", lto=True))
+
+project.install(app)
+project.package(formats=["zip"])
+project.build()
+```
+
+- Start with **`cmakeless doctor`**: it lists the tools you have, the ones you are missing, what each unlocks, and the command that installs it.
+- Create new projects with **`cmakeless init --template app`** (or `library`, `game`, `embedded`, `python-ext`, `low-latency`) so layout, tests, checks, and CI are in place from the first commit.
+- Make **`cmakelessfile.py` the single source of truth**. Never edit the generated `CMakeLists.txt` or `CMakePresets.json`: the next build overwrites them.
+- Organise a project as a **tree of targets** (`add_executable`, `add_library`, `add_test`), each owning its sources, dependencies, and options; avoid settings that leak across the whole project.
+- **Link with intent**: `app.link(core)` keeps a dependency private, and `core.link(math_lib, public=True)` is only for a library whose types appear in your own public headers.
+- Declare public headers with **`public_headers="include/"`** and internal ones with `include_dirs()`, so consumers never see what they should not use.
+- Declare third-party dependencies by **name and version**: `core.depends("fmt/10.2.1")` uses a compatible system package or downloads a pinned, hashed source. Set `project.package_manager = "vcpkg"` or `"conan"` to use one of those instead, and never commit vendored source trees by hand.
+- **Commit `cmakeless.lock`** so every machine and CI job resolves the same dependencies; refresh it deliberately with `cmakeless lock`.
+- Never hardcode **absolute paths**: write every path relative to `cmakelessfile.py`.
+- Keep build artefacts out of the source tree: CMakeless always builds under **`build/`**, so ignore that directory in Git and delete it with `cmakeless clean`.
+- Share configurations as **presets** (`project.add_preset(...)`, then `cmakeless build --preset release`) so all team members and IDEs use identical flags.
+- Rely on the **`compile_commands.json`** that every build exports for clangd, clang-tidy, and other tools.
+- Design libraries to be **installable and consumable as packages**: `project.install(lib, headers=True)` and `project.export(cmake=True, pkg_config=True)` let any CMake project find them with `find_package()`.
+- Treat **raw CMake as a last resort**: `project.raw_cmake_file("cmake/extra.cmake")` covers what CMakeless has no option for, and `cmakeless explain <target>` shows the CMake a target produces.
+- Convert an existing CMake project with **`cmakeless import --check`**, which writes a `cmakelessfile.py` and compares its build with the original.
+- Use a **consistent directory layout**: `src/`, `include/`, `tests/`, and `docs/` next to `cmakelessfile.py`, with `cmake/` only for toolchain files and raw CMake.
 
 ---
 
 ## 12. Testing
 
 - Write **unit tests for every non-trivial function and class**; tests are the executable specification of your design.
-- Use an established testing framework: **GoogleTest** (gtest/gmock), Catch2, or doctest , they integrate cleanly with CMake via `FetchContent` and CTest.
-- Integrate tests into the build system with **CTest** (`enable_testing()`, `add_test()`) so `cmake --build . && ctest` is the single command to build and test.
+- Use an established testing framework: **GoogleTest** (gtest/gmock, the default), Catch2, or doctest. `project.add_test(..., framework="catch2")` downloads it, links it, and registers every test case.
+- Make testing one command: **`cmakeless test`** builds everything and runs the suite through CTest; narrow it with `--filter`, and find flaky tests with `--repeat`.
 - Write tests **before or alongside implementation** (test-driven development) to drive good interface design; testable code is almost always better-structured code.
 - Test **edge cases, boundary conditions, and error paths** as thoroughly as the happy path; bugs concentrate at boundaries.
 - Keep unit tests **fast and independent**: each test must be able to run in isolation, in any order, without relying on external state (files, network, global singletons).
 - Use **mocks and dependency injection** (gmock, hand-rolled fakes) to isolate units under test from their dependencies.
-- Measure and enforce **code coverage** with gcov/llvm-cov; aim for high coverage in business-critical code, but do not treat 100% coverage as a goal in itself.
-- Run tests with **AddressSanitizer** and **UndefinedBehaviourSanitizer** (`-fsanitize=address,undefined`) to catch memory errors and UB that unit logic does not expose.
-- Use **fuzz testing** (libFuzzer, AFL++) for parsers, decoders, and any function that handles untrusted input.
+- Measure **code coverage** with `cmakeless coverage` and enforce a floor with `Quality(min_coverage=80)` (GCC and Clang); aim for high coverage in business-critical code, but do not treat 100% coverage as a goal in itself.
+- Run tests under **AddressSanitizer** and **UndefinedBehaviourSanitizer** to catch memory errors and UB that unit logic does not expose; `Quality()` turns both on in `cmakeless check` wherever the compiler supports them.
+- Use **fuzz testing** for parsers, decoders, and any function that handles untrusted input: declare it with `project.add_fuzz_target(...)`, run it with `cmakeless fuzz <target> --time 60`, or run every target in the gate with `Quality(fuzz_seconds=30)`.
 - Treat **test code with the same quality standards as production code**: keep it readable, avoid duplication, refactor it when the API changes.
 - Run the full test suite **before every merge** to main; broken main branches are expensive.
 
@@ -226,33 +262,48 @@
 
 ## 13. Tooling & Static Analysis
 
-- Use **clang-tidy** with a curated set of checks (including `cppcoreguidelines-*`, `modernize-*`, and `readability-*`) to catch issues that compilers do not warn about.
-- Enable **clang-format** with a shared `.clang-format` configuration file and enforce it in CI so formatting is never debated in code review.
-- Integrate a **static analyser** (clang-tidy, PVS-Studio, Coverity, or SonarQube) into your CI pipeline; treat reported defects with the same urgency as failing tests.
-- Run **AddressSanitizer** (`-fsanitize=address`), **LeakSanitizer**, **ThreadSanitizer** (`-fsanitize=thread`), and **UndefinedBehaviourSanitizer** (`-fsanitize=undefined`) in CI on every commit.
-- Use **Valgrind** (Linux) or Dr. Memory (Windows) for deeper memory analysis when sanitisers alone are insufficient.
+- Put every check behind **one command, `cmakeless check`**, and switch checks on in the project file rather than in scripts. `Quality()` covers clang-format, clang-tidy, cppcheck, and the tests under AddressSanitizer and UndefinedBehaviourSanitizer; `Quality.strict()` turns everything on:
+
+| Setting                             | What `cmakeless check` does                                  |
+| ----------------------------------- | ------------------------------------------------------------ |
+| `format=True` (default)             | Requires clang-format's layout                               |
+| `tidy=True` (default)               | Runs clang-tidy with a curated, bug-finding rule set         |
+| `cppcheck=True` (default)           | Runs a second, independent static analyser                   |
+| `sanitize=["address", "undefined"]` | Runs the tests under these sanitizers (default)              |
+| `threads=True`                      | Runs the tests again under ThreadSanitizer                   |
+| `memcheck=True`                     | Runs the tests again under Valgrind                          |
+| `fuzz_seconds=30`                   | Runs every fuzz target for that long                         |
+| `min_coverage=80`                   | Fails when line coverage is lower                            |
+| `spelling=True`                     | Finds misspelled words                                       |
+| `docs=True`                         | Fails on Doxygen warnings                                    |
+
+- Run **`cmakeless check --fix`** to apply the safe repairs first, and **`cmakeless hook`** once per clone to run the fast checks before each commit.
+- Run **`cmakeless check --strict`** in CI, where a check that could not run because its tool is missing is a failure rather than a skip.
+- Choose stricter **clang-tidy** rules with `Quality(tidy=Rules.core_guidelines())`, or commit a `.clang-tidy` when you need individual checks such as `readability-identifier-naming` or `modernize-use-trailing-return-type`.
+- Treat **static analysis defects with the same urgency as failing tests**. Fix the code, or justify a narrow `// NOLINT(check-name)`; publish findings to code scanning with `cmakeless lint --report sarif -o lint.sarif`. PVS-Studio, Coverity, and SonarQube can be added on top.
+- Use **Dr. Memory** for deeper memory analysis on Windows, where Valgrind does not run.
 - Use a **debugger actively** (GDB, LLDB, Visual Studio Debugger) rather than adding `std::cout` statements for debugging; step through logic, inspect memory, set watchpoints.
-- Configure your **IDE or editor** (CLion, VS Code + clangd, Visual Studio) with LSP/clangd support for real-time error highlighting, code navigation, and refactoring.
-- Use **`compile_commands.json`** (generated by CMake) to provide tooling with accurate include paths and compiler flags, avoiding false positives.
-- Periodically run **`include-what-you-use` (IWYU)** to remove unnecessary `#include` directives that increase compilation time.
-- Use **`ccache`** or **`sccache`** to cache compiled objects, dramatically reducing incremental and CI rebuild times.
+- Configure your **IDE or editor** (CLion, VS Code + clangd, Visual Studio) with LSP/clangd support for real-time error highlighting, code navigation, and refactoring; the `compile_commands.json` that CMakeless exports gives it the exact include paths and flags.
+- Periodically run **`include-what-you-use` (IWYU)** to remove unnecessary `#include` directives that increase compilation time: `project.lint(iwyu=True)`. Use `cmakeless profile` to see which headers and steps cost the most.
+- Install **`ccache`** or **`sccache`** to cache compiled objects, dramatically reducing incremental and CI rebuild times; CMakeless uses whichever is on `PATH` without configuration.
 - Keep all tooling versions **pinned and reproducible** in CI: use a Docker image, Nix shell, or `.tool-versions` file to prevent "works on my machine" failures.
 
 ---
 
 ## 14. Deployment & CI/CD
 
-- Use **version control** (Git) for all code, build scripts, CMake files, and configuration; commit frequently after tests pass.
+- Use **version control** (Git) for all code, `cmakelessfile.py`, `cmakeless.lock`, and configuration; commit frequently after tests pass.
 - Never keep files **checked out for long periods**; prefer short-lived feature branches and frequent integration to avoid painful merges.
-- Ensure that **checked-in code never breaks the build**: require CI to pass (build + test) before merging any branch into main.
-- Implement a **fully automated, one-command build**: `cmake --preset release && cmake --build build/release` should produce a deployable artefact with no manual steps.
-- Use **GitHub Actions, GitLab CI, or equivalent** to run build, test, and analysis jobs on every push and pull request across all supported platforms (Linux, macOS, Windows).
-- Build and test against **multiple compilers** (GCC, Clang, MSVC) and language standard versions (`-std=c++17`, `-std=c++20`) in CI to catch portability regressions early.
-- Use **CPack** (bundled with CMake) to produce platform-native installers (`.deb`, `.rpm`, `.msi`, `.dmg`) or archives from the same build system.
+- Ensure that **checked-in code never breaks the build**: require CI to pass (`cmakeless test` and `cmakeless check --strict`) before merging any branch into main.
+- Implement a **fully automated, one-command build**: `cmakeless package --preset release` should produce a deployable artefact with no manual steps.
+- Use **GitHub Actions, GitLab CI, or equivalent** to run build, test, and analysis jobs on every push and pull request across all supported platforms (Linux, macOS, Windows); `cmakeless init` writes a GitHub Actions workflow that does this.
+- Build and test against **multiple compilers** (GCC, Clang, MSVC) in CI to catch portability regressions early, and use `cmakeless matrix` to build and test every preset in one run.
+- Declare **packages in the project file**: `project.package(formats=["zip", "deb"])` followed by `cmakeless package` produces platform-native installers (`deb`, `rpm`, `wix`, `dmg`) or archives through CPack.
 - Tag releases in version control and **produce versioned artefacts** automatically from CI on tag push; never ship builds made on a developer's local machine.
 - Keep **debug symbols separate** from release binaries (e.g., `.pdb` on Windows, split DWARF on Linux); store them for post-mortem crash analysis.
-- Use **reproducible builds**: pin toolchain versions, library versions, and build flags so the same source always produces the same binary; use vcpkg or Conan with lockfiles.
+- Use **reproducible builds**: pin toolchain versions, commit `cmakeless.lock`, and build with `profile=Profile.reproducible()` so the same source always produces the same binary; `cmakeless verify` builds twice and compares the results.
 - Monitor deployed applications with **crash reporters** (Sentry, Breakpad, Crashpad) and collect stack traces to identify and prioritise field defects.
+- **Harden release binaries** with `profile=Profile.hardened()` (stack protection, control-flow integrity, position-independent code), and combine profiles with `|`.
 - Apply the **principle of least privilege** in deployment: executables should not run with more operating-system permissions than they need.
 
 ---
@@ -261,18 +312,18 @@
 
 - **Write code to be read by a human**, not just compiled by a machine; optimise for the next developer who will maintain your code, who may be you in six months.
 - Document the **"why"**, not the **"what"**: if code says `x += 2`, a comment that says `// add 2` is noise; a comment that says `// account for the null terminator` is invaluable.
-- Use **Doxygen-style comments**Always use Doxygen-style (///) comments for documentation and usual (//) comments for implementation details.
-- Generate HTML documentation as part of CI so it stays current.
+- Always use **Doxygen-style comments** (`///`) for documentation and usual comments (`//`) for implementation details.
+- Generate HTML documentation with **`cmakeless docs`** as part of CI so it stays current; no `Doxyfile` is needed, `Quality(docs=True)` fails `cmakeless check` on Doxygen warnings, and `project.docs(require_documentation=True)` adds a warning for every undocumented public declaration.
 - Keep the **public API surface as small as possible**: every public symbol is a commitment you must maintain; hide implementation details in anonymous namespaces or `detail::` sub-namespaces.
 - Refactor mercilessly: **remove dead code**, extract repeated logic, rename misleading identifiers, and split oversized files when the codebase grows beyond easy comprehension.
 - Follow the **Boy Scout Rule**: leave every file you touch slightly cleaner than you found it , fix a warning, add a missing test, or improve a confusing name.
 - **Review all code** before merging: more eyes catch more bugs, spread knowledge, and maintain consistent style; automated checks (CI, lint, format) are prerequisites, not substitutes, for human review.
 - Use **`[[deprecated("reason")]]`** to mark APIs that should not be used in new code; give a migration path in the deprecation message.
 - Track **technical debt explicitly** (issues, TODO comments with ticket numbers) rather than leaving it invisible; allocate time to pay it down regularly.
-- Keep **dependencies up to date**: outdated libraries accumulate security vulnerabilities and API drift; use dependabot, Renovate, or regular vcpkg/Conan lockfile updates.
+- Keep **dependencies up to date**: outdated libraries accumulate security vulnerabilities and API drift; raise the version in `depends()`, refresh the lockfile with `cmakeless lock`, and review where each pin came from with `cmakeless audit`.
 - Maintain a **`CHANGELOG.md`** that records breaking changes, new features, and bug fixes per release; make it easy for users of your library to understand what changed.
-- Write a **`CONTRIBUTING.md`** that documents how to build, test, format, and submit changes so that new contributors are productive quickly.
+- Write a **`CONTRIBUTING.md`** that documents how to build, test, format, and submit changes so that new contributors are productive quickly; with CMakeless that is `cmakeless doctor`, `cmakeless test`, and `cmakeless check --fix`.
 
 ---
 
-_Sources: [LearnCpp.com](https://www.learncpp.com) · [StudyPlan.dev , Intro to C++](https://www.studyplan.dev/intro-to-programming) · [StudyPlan.dev , Pro C++](https://www.studyplan.dev/pro-cpp) · [StudyPlan.dev , CMake](https://www.studyplan.dev/cmake) · [cppreference.com](https://cppreference.com) · [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) · [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) · [Herb Sutter & Andrei Alexandrescu , C++ Coding Standards (101 Rules)](https://micro-os-plus.github.io/develop/sutter-101/) · [isocpp.org , Coding Standards FAQ](https://isocpp.org/wiki/faq/coding-standards)_
+_Sources: [LearnCpp.com](https://www.learncpp.com) · [StudyPlan.dev , Intro to C++](https://www.studyplan.dev/intro-to-programming) · [StudyPlan.dev , Pro C++](https://www.studyplan.dev/pro-cpp) · [StudyPlan.dev , CMake](https://www.studyplan.dev/cmake) · [CMakeless documentation](https://bbalouki.github.io/cmakeless/) · [cppreference.com](https://cppreference.com) · [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) · [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) · [Herb Sutter & Andrei Alexandrescu , C++ Coding Standards (101 Rules)](https://micro-os-plus.github.io/develop/sutter-101/) · [isocpp.org , Coding Standards FAQ](https://isocpp.org/wiki/faq/coding-standards)_
