@@ -354,6 +354,8 @@ For a visual guided tour, open `docs/memory-layout.html` in any web browser.
 
 This interactive dashboard acts as a live textbook for the `src/memory/` source files. It explains the "why" behind the bit-shifting and pointer arithmetic you see in the code, providing a bridge between theoretical computer science and practical systems programming.
 
+To follow a single value from a line of C++ to the transistors and back, open `docs/code-to-cpu.html`. Pick a data type, change its value, and zoom through the compiler, the executable, memory, cache and the processor. Keep `docs/computer-cutaway.html` in the same folder: it is the 3D computer that page opens.
+
 ---
 
 ## Chapter 12: Exercises
