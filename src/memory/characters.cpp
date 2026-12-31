@@ -23,7 +23,7 @@ void inspectChar(char character) {
 // UTF-8: multi-byte characters
 void inspectUTF8() {
     // The Euro sign encodes as 3 bytes in UTF-8: E2 82 AC
-    const char euro[] = "â\u0082¬";  // 3 bytes + NUL
+    const char euro[] = "\xe2\x82\xac";  // 3 bytes + NUL
     std::println("UTF-8 bytes for the Euro sign:");
     constexpr int euroBytes = 3;
     for (int index = 0; index < euroBytes; ++index) {
