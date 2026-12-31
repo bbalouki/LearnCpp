@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed lab</title>
+<meta name="description" content="Why the same work can take twenty times longer: caches, main memory and wrong guesses, with real measurements.">
+<!-- Look and Cabin font (SIL Open Font License 1.1, Copyright 2018 The Cabin Project Authors) after the illustrate skill. -->
+<style>/*FONT*/
+/*BASE*/
+/*CSS*/</style>
+</head>
+<body>
+<header class="top">
+  <!--PAGES-->
+  <h1>Speed lab</h1>
+  <p class="lead">The same work can take many times longer. It depends on where your data is, and on what the processor expects to happen next.</p>
+</header>
+<main>
+<section id="walk" aria-labelledby="walkT">
+  <h2 id="walkT">1. Walk through a grid</h2>
+  <p class="intro">Memory never sends one number. It sends a whole line of 64 bytes, which is 16 ints. The cache keeps the last few lines close to the processor. If your next number is in there, you get it at once.</p>
+  <div class="bench">
+    <div class="picture">
+      <svg id="grid" role="group" aria-label="A grid of 16 rows with 32 ints each"></svg>
+      <div class="controls"><div class="pick" role="group" aria-label="Order" id="walkKinds"></div><button class="plain" id="walkPlay">Play</button><button class="plain" id="walkStep">One step</button><button class="plain" id="walkReset">Start again</button></div>
+    </div>
+    <div class="side">
+      <pre class="code" id="walkCode"></pre>
+      <h3>The cache, <label>room for <select id="room"><option>4</option><option selected>8</option><option>16</option><option>32</option></select> lines</label></h3>
+      <svg id="shelf" role="img" aria-label="Lines in the cache"></svg>
+      <dl class="count"><dt>Found in the cache</dt><dd id="hits">0</dd><dt>Fetched from memory</dt><dd id="misses">0</dd></dl>
+      <p class="note" id="walkSay" aria-live="polite">Press play, or click any box to read it.</p>
+    </div>
+  </div>
+  <div class="result" id="walkResult"></div>
+</section>
+<section id="far" aria-labelledby="farT">
+  <h2 id="farT">2. How far away is your data?</h2>
+  <p class="intro">There are several caches, each larger and slower than the one before. Here the program jumps from place to place, and each place tells it where to go next. The more data it jumps around in, the further away the next place is.</p>
+  <div class="result" id="farResult"></div>
+</section>
+<section id="branch" aria-labelledby="branchT">
+  <h2 id="branchT">3. Guess the if</h2>
+  <p class="intro">The processor does not wait for the answer of an <span class="m">if</span>. It guesses, and works ahead. A right guess costs nothing. After a wrong one, the work is thrown away and starts again.</p>
+  <div class="bench">
+    <div class="picture">
+      <svg id="items" role="img" aria-label="Numbers, and whether each guess was right"></svg>
+      <div class="controls"><div class="pick" role="group" aria-label="Order of the numbers" id="itemKinds"></div><button class="plain" id="itemPlay">Play</button><button class="plain" id="itemStep">One step</button><button class="plain" id="itemReset">Start again</button></div>
+    </div>
+    <div class="side">
+      <pre class="code">for (int item : items) {
+    if (item >= 128) {
+        sum += item;
+    }
+}</pre>
+      <h3>What the processor expects</h3>
+      <div id="mind" class="mind"></div>
+      <dl class="count"><dt>Right guesses</dt><dd id="right">0</dd><dt>Wrong guesses</dt><dd id="wrong">0</dd></dl>
+      <p class="note" id="itemSay" aria-live="polite">Press play. A simple guesser with two bits of memory is at work. Real ones are smarter.</p>
+    </div>
+  </div>
+  <div class="result" id="branchResult"></div>
+</section>
+<section id="here" aria-labelledby="hereT">
+  <h2 id="hereT">4. Now measure your own computer</h2>
+  <p class="intro">The numbers above come from the PC on which this page was made, in C++. Your browser can run the same tests on your machine. It takes some seconds, and nothing is sent anywhere.</p>
+  <div class="row"><button class="plain main" id="run">Measure this computer</button><span class="note" id="runSay" aria-live="polite"></span></div>
+</section>
+</main>
+<script>
+/*DATA*/
+/*APP*/
+</script>
+</body>
+</html>
