@@ -358,6 +358,8 @@ To follow a single value from a line of C++ to the transistors and back, open `d
 
 To watch whole programs run, open `docs/program-lab.html`. It plays back real recordings line by line: loops, function calls, the heap, moves, virtual calls, and six classic mistakes such as dangling pointers. You can also record your own code.
 
+To learn which problem calls for which pattern, open `docs/pattern-lab.html`. It starts from real problems, shows the clues in the text, and plays the solutions from `src/dsa/patterns.cpp` next to the slow way. You also see where each pattern comes from and when it fails, and a quiz lets you practice.
+
 To see why the same work can be fast or slow, open `docs/speed-lab.html`. It shows caches and branch prediction at work, and measures your own computer.
 
 `docs/index.html` links all of these pages. Their sources, and how to build them, are in [`tools/journey`](tools/journey/README.md).
