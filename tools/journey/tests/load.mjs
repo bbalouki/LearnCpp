@@ -7,6 +7,7 @@ export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 export const LLVM = process.env.LLVM_BIN ?? 'C:/Program Files/LLVM/bin';
 export const hasClang = process.platform === 'win32' && fs.existsSync(path.join(LLVM, 'clang++.exe'));
 export const json = name => JSON.parse(fs.readFileSync(path.join(ROOT, name), 'utf8'));
-export function load(file, names, globals = {}) {
-  return new Function(...Object.keys(globals), `${fs.readFileSync(path.join(ROOT, file), 'utf8')};return { ${names} };`)(...Object.values(globals));
+export function load(files, names, globals = {}) {
+  const source = [files].flat().map(file => fs.readFileSync(path.join(ROOT, file), 'utf8')).join('\n');
+  return new Function(...Object.keys(globals), `${source};return { ${names} };`)(...Object.values(globals));
 }
