@@ -1,0 +1,9 @@
+body { padding: 18px 22px 60px; } header, main, section { max-width: 1080px; margin: 0 auto; }
+h1 { font-size: 40px; margin-top: 18px; } .lead { font-size: 19px; max-width: 58ch; margin-bottom: 24px; }
+main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.card { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--rule); color: inherit; text-decoration: none; background: #fff; transition: border-color .15s; } .card:hover { border-color: var(--ink); } .card:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.card > svg { width: 100%; height: 170px; padding: 14px; background: #f7f7fa; border-bottom: 1px solid var(--hair); display: block; } .card > span { padding: 14px 16px 16px; } .card b { display: block; font-size: 20px; margin-bottom: 3px; } .card span span { color: #444; }
+.card.wide { grid-column: 1 / -1; grid-template: auto / minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; } .card.wide > svg { height: 230px; border-bottom: 0; border-right: 1px solid var(--hair); } .card.wide > span { padding: 20px 24px; font-size: 16px; } .card.wide b { font-size: 25px; }
+svg text { font-family: var(--gill); fill: var(--ink); } svg .mono text { font-family: var(--mono); }
+section { margin-top: 34px; } .asks { columns: 3 260px; column-gap: 26px; padding: 0; list-style: none; margin: 10px 0 26px; } .asks li { break-inside: avoid; padding: 5px 0; }
+@media (max-width: 720px) { body { padding: 14px 14px 50px; } main { grid-template-columns: minmax(0, 1fr); } .card.wide { grid-template: auto auto / minmax(0, 1fr); } .card.wide > svg { height: 170px; border-right: 0; border-bottom: 1px solid var(--hair); } .card.wide > span { padding: 14px 16px 16px; } }
