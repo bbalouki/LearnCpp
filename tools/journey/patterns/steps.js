@@ -231,7 +231,7 @@ function islandSlow({ grid }) {
     };
     visit(r0, c0);
     if (first) { count++; counted.push([r0, c0]); }
-    rec.note(first ? 'count++;' : 'if (*seen.begin() == std::pair{r, c})', first ? `${place(r0, c0)} is the first cell of its island. Count it: ${count}.` : `The island of ${place(r0, c0)} has an earlier cell, so it was counted before. All this work for nothing.`, [['r', r0], ['c', c0], ['count', count]], scene(r0, c0, { scan: true }));
+    rec.note(first ? 'count++;' : 'if (*seen.begin() == std::pair {r, c})', first ? `${place(r0, c0)} is the first cell of its island. Count it: ${count}.` : `The island of ${place(r0, c0)} has an earlier cell, so it was counted before. All this work for nothing.`, [['r', r0], ['c', c0], ['count', count]], scene(r0, c0, { scan: true }));
   }
   rec.note('return count;', `Done: ${many(count, 'island')}.`, [['count', count]], { at2: [-1, -1], marks: grid.map(row => row.map(() => 0)), stack: [], count, done: true });
   return rec.end(count);
