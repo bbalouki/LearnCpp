@@ -1,13 +1,14 @@
-// From a problem to a pattern. `fn` is the function in the C++ file, `see` the lesson that draws it.
+// From a problem to a pattern. The keys are the names of the lessons, and `fn` is the function in the C++ file.
 
 const PATTERNS = {
-  window: { name: 'Fixed window', fn: 'maxSubarraySum', see: 'window' },
-  budget: { name: 'Growing window', fn: 'longestSubarraySumLimit', see: 'budget' },
-  pairs: { name: 'Two pointers', fn: 'pairWithTargetSum', see: 'pairs' },
-  search: { name: 'Search by halves', fn: 'searchRotated', see: 'search' },
-  islands: { name: 'Islands', fn: 'numIslands', see: 'islands' },
-  pack: { name: 'Knapsack', fn: 'knapsack01', see: 'pack' },
+  window: { name: 'Fixed window', fn: 'maxSubarraySum' },
+  budget: { name: 'Growing window', fn: 'longestSubarraySumLimit' },
+  pairs: { name: 'Two pointers', fn: 'pairWithTargetSum' },
+  search: { name: 'Search by halves', fn: 'searchRotated' },
+  islands: { name: 'Islands', fn: 'numIslands' },
+  pack: { name: 'Knapsack', fn: 'knapsack01' },
   stack: { name: 'Monotonic stack', fn: 'nextGreaterElement' },
+  flip: { name: 'Flipped bits', fn: 'bitwiseComplement' },
   xor: { name: 'Single number', fn: 'findSingleNumber' },
   cyclic: { name: 'Cyclic sort', fn: 'cyclicSort' },
   cycle: { name: 'Fast and slow pointers', fn: 'hasCycle' },
@@ -32,6 +33,7 @@ const GUIDE = [
     ['For each thing, the next one that is larger', 'stack', 'Keep the things that still wait for an answer in a stack. A large newcomer answers all smaller ones at once.', 'How many days until it gets warmer?'],
     ['The one thing without a twin', 'xor', 'Combine all numbers with XOR. Twins cancel each other, and the single one is left.', 'One of the paired sensors has lost its partner'],
     ['Which of the numbers 1 to n is missing or doubled', 'cyclic', 'Every number has a home: 5 belongs in place 5. Send each one home, then look who is wrong.', 'Which ticket number was sold twice?'],
+    ['The opposite of many yes and no answers', 'flip', 'Write them as the bits of one number. One XOR with a mask of ones turns all of them around.', 'Which rooms are free, if I know which ones are taken?'],
   ]],
   ['Things that are connected', 'maps, trees, chains', [
     ['How many separate groups there are', 'islands', 'Find something new, follow it in all directions, and mark everything on the way.', 'Which houses lose power together?'],
@@ -72,4 +74,9 @@ const QUIZ = [
   ['You change trains as {few times} as possible. From your city you know all direct connections, and from those cities too.', 'bfs', ['dfs', 'pack', 'topo'], 'Fewest steps means level by level: first everything you reach directly, then everything with one change.'],
   ['You have to seat 9 guests. Some do {not want to sit next to each other}. Find {any plan that works}.', 'backtrack', ['subsets', 'pack', 'topo'], 'An order with rules: seat one guest after the other, and take the last one back when nobody fits.'],
   ['Every glove in the box has a partner with the same number, {except one}. Which one? You may {not write anything down}.', 'xor', ['pairs', 'cyclic', 'search'], 'Twins cancel out with XOR, and it needs only one number of memory.'],
+  ['You want to know how many files are in {each folder}, counting {everything in the folders inside it}.', 'dfs', ['bfs', 'islands', 'merge'], 'A folder can only be counted when all folders inside it are done. So go down one branch to its end, and add up on the way back.'],
+  ['An app has 6 settings, each of them {on or off}. Before the release, you want to try {every combination}.', 'subsets', ['backtrack', 'pack', 'flip'], 'Each setting is a yes or a no, and the order does not matter. Each one doubles the list: 64 combinations.'],
+  ['A box holds the numbered parts {1 to 200} of a model kit. One part {is missing}, and another one is in the box twice. You may {move the parts}, but you have no paper.', 'cyclic', ['search', 'stack', 'window'], 'The numbers are places. Lay each part on its own place, and the gap shows itself.'],
+  ['A frog wants to reach the top of 20 stairs. It can jump {1 or 2 stairs at a time}. {How many different ways} are there?', 'steps', ['backtrack', 'subsets', 'pairs'], 'The last jump comes from one of two stairs. So each number is the sum of the two before it. Listing all 10,946 ways would work too, but you only want to know how many.'],
+  ['A light board has 16 lamps, stored as {16 bits of one number}. After pressing a button, {every lamp that was on is off, and the other way around}.', 'flip', ['xor', 'cyclic', 'subsets'], 'Turning bits around is an XOR with a mask of ones. All 16 change in a single step.'],
 ];
