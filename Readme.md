@@ -352,9 +352,15 @@ Unlike the rest of the project which uses a unified build, each file in `src/mem
 
 For a visual guided tour, open `docs/memory-layout.html` in any web browser.
 
-This interactive dashboard acts as a live textbook for the `src/memory/` source files. It explains the "why" behind the bit-shifting and pointer arithmetic you see in the code, providing a bridge between theoretical computer science and practical systems programming.
+This interactive page acts as a live textbook for the `src/memory/` source files. Type text or a number, flip single bits, pick a pixel or change a sound, and watch the bytes follow. It explains the "why" behind the bit-shifting and pointer arithmetic you see in the code, providing a bridge between theoretical computer science and practical systems programming.
 
 To follow a single value from a line of C++ to the transistors and back, open `docs/code-to-cpu.html`. Pick a data type, change its value, and zoom through the compiler, the executable, memory, cache and the processor. Keep `docs/computer-cutaway.html` in the same folder: it is the 3D computer that page opens.
+
+To watch whole programs run, open `docs/program-lab.html`. It plays back real recordings line by line: loops, function calls, the heap, moves, virtual calls, and six classic mistakes such as dangling pointers. You can also record your own code.
+
+To see why the same work can be fast or slow, open `docs/speed-lab.html`. It shows caches and branch prediction at work, and measures your own computer.
+
+`docs/index.html` links all of these pages. Their sources, and how to build them, are in [`tools/journey`](tools/journey/README.md).
 
 ---
 
