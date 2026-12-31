@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory layout</title>
+<meta name="description" content="How text, numbers, pictures, sound and video lie in memory, byte by byte. Change any value and watch its bytes.">
+<!-- Look and Cabin font (SIL Open Font License 1.1, Copyright 2018 The Cabin Project Authors) after the illustrate skill. -->
+<style>/*FONT*/
+/*BASE*/
+/*CSS*/</style>
+</head>
+<body>
+<header class="top">
+  <!--PAGES-->
+  <h1>Memory layout</h1>
+  <p class="lead">Memory holds bytes and nothing else. Your types decide what they mean. Here are four bytes, read in six ways. Click any bit to change it.</p>
+  <div class="same">
+    <div>
+      <div class="four" id="four" role="group" aria-label="Four bytes in memory"></div>
+      <div class="controls"><div class="pick" id="fourPicks" role="group" aria-label="Examples"></div></div>
+    </div>
+    <dl class="reads" id="reads" aria-live="polite"></dl>
+  </div>
+</header>
+<nav class="jump" aria-label="Kinds of data"><ul>
+  <li><a href="#characters">Characters</a></li><li><a href="#integers">Integers</a></li><li><a href="#floats">Floats</a></li><li><a href="#images">Images</a></li><li><a href="#sound">Sound</a></li><li><a href="#video">Video</a></li><li><a href="#video-audio">Video with sound</a></li>
+</ul></nav>
+<main>
+
+<section id="characters" tabindex="-1" aria-labelledby="charactersT">
+  <h2 id="charactersT">Characters</h2>
+  <p class="intro">A <span class="m">char</span> is one byte, so it is a small number. A table called ASCII says which number stands for which letter: 65 is A. Other letters and signs need two to four bytes each. That system is called UTF-8.</p>
+  <div class="bench">
+    <div>
+      <div class="ask"><label for="text">Type some text</label><input id="text" maxlength="24" autocomplete="off" spellcheck="false"><div class="pick" id="textPicks" role="group" aria-label="Examples"></div></div>
+      <div class="letters" id="letters" data-rove role="group" aria-label="The bytes of your text"></div>
+      <p class="note" id="textSay"></p>
+    </div>
+    <div class="side" id="letter" aria-live="polite"></div>
+  </div>
+  <h3 class="sub">Numbers worth knowing, in decimal and in hexadecimal</h3>
+  <ul class="ascii" id="ascii"></ul>
+  <div class="box idea"><h3>Remember</h3><p>A <span class="m">char</span> is only a small integer. It becomes a letter when something prints it as one. That is why <span class="m">std::println("{}", int{'A'})</span> prints 65.</p></div>
+  <!--CODE:characters--><p class="next"><a href="code-to-cpu.html#type=char">Follow a char into the processor</a></p>
+</section>
+
+<section id="integers" tabindex="-1" aria-labelledby="integersT">
+  <h2 id="integersT">Integers</h2>
+  <p class="intro">An integer is a number written with ones and zeros, in one, two, four or eight bytes. You write the largest part first. Your PC stores the smallest part first. That order is called little-endian.</p>
+  <div class="bench">
+    <div>
+      <div class="ask"><label for="number">Type a number</label><input id="number" autocomplete="off" spellcheck="false"><div class="pick" id="intTypes" role="group" aria-label="Type"></div></div>
+      <div class="controls"><div class="pick" id="intPicks" role="group" aria-label="Examples"></div><button class="plain" id="plusOne">Add 1</button></div>
+      <p class="warn" id="intWarn" aria-live="polite"></p>
+      <h3 class="sub">As you write it</h3>
+      <div class="words" id="words" role="group" aria-label="Bits, click to change"></div>
+      <svg class="cross" id="cross" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <h3 class="sub under">In memory, <span class="pick small" id="endian" role="group" aria-label="Byte order"></span></h3>
+      <div class="strip" id="intBytes"></div>
+    </div>
+    <div class="side" id="intSide"></div>
+  </div>
+  <div class="box idea"><h3>Remember</h3><p>The bits of 200 and -56 are the same. The processor even adds both with the same instruction. Only your type says whether the first bit means "minus". It matters when you compare, divide, print or widen the number.</p></div>
+  <!--CODE:integers--><p class="next"><a href="code-to-cpu.html#type=int">Follow an int into the processor</a></p>
+</section>
+
+<section id="floats" tabindex="-1" aria-labelledby="floatsT">
+  <h2 id="floatsT">Floats</h2>
+  <p class="intro">A <span class="m">float</span> works like 6.02 x 10<sup>23</sup>, but with powers of two. Its 32 bits hold three things: a sign, an exponent and a fraction. A <span class="m">double</span> does the same with 64 bits.</p>
+  <div class="bench">
+    <div>
+      <div class="ask"><label for="real">Type a number</label><input id="real" autocomplete="off" spellcheck="false"><div class="pick" id="realTypes" role="group" aria-label="Type"></div></div>
+      <div class="controls"><div class="pick" id="realPicks" role="group" aria-label="Examples"></div></div>
+      <p class="warn" id="realWarn" aria-live="polite"></p>
+      <div class="bits" id="realBits" data-rove role="group" aria-label="Bits, click to change"></div>
+      <div class="fields" id="fields"></div>
+      <p class="sum" id="realSum"></p>
+      <h3 class="sub">In memory</h3>
+      <div class="strip" id="realBytes"></div>
+    </div>
+    <div class="side" id="realSide"></div>
+  </div>
+  <div class="box idea"><h3>Remember</h3><p>Most decimal numbers do not fit exactly. 0.1 has no end in binary, just as 1/3 has no end in decimal. So do not compare results with <span class="m">==</span>. Check whether they are close enough.</p></div>
+  <!--CODE:floats--><p class="next"><a href="code-to-cpu.html#type=float">Follow a float into the processor</a></p>
+</section>
+
+<section id="images" tabindex="-1" aria-labelledby="imagesT">
+  <h2 id="imagesT">Images</h2>
+  <p class="intro">A picture is a long list of numbers: red, green and blue for the first pixel, then for the next, row after row from the top left. PNG and JPEG files squeeze that list. To show the picture, the computer unpacks it again.</p>
+  <div class="bench">
+    <div>
+      <div class="controls first"><div class="pick" id="formats" role="group" aria-label="Order of the bytes"></div></div>
+      <div class="canvas" id="canvas" data-rove role="group" aria-label="A picture with 4 by 2 pixels"></div>
+      <h3 class="sub">In memory</h3>
+      <div class="strip" id="pixelStrip" data-rove></div>
+      <p class="note" id="formatSay"></p>
+    </div>
+    <div class="side" id="pixelSide">
+      <h3 id="pixelName"></h3>
+      <div class="row"><input type="color" id="color" aria-label="Color of this pixel"><span id="colorSay" class="m"></span></div>
+      <h3 class="sub">Where is it?</h3>
+      <div class="steps" id="offset"></div>
+      <h3 class="sub">How large is a picture?</h3>
+      <div class="row"><select id="picSize" aria-label="Size"><option value="1280,720">1280 x 720</option><option value="1920,1080" selected>1920 x 1080</option><option value="3840,2160">3840 x 2160</option></select></div>
+      <div class="steps" id="picBytes"></div>
+    </div>
+  </div>
+  <div class="box idea"><h3>Remember</h3><p>Finding a pixel is a small sum: <span class="m">(y x width + x) x bytes per pixel</span>. To blur, resize or recolor a picture is to calculate with these numbers.</p></div>
+  <!--CODE:images--><p class="next"><a href="code-to-cpu.html#type=image">Follow a pixel to the screen</a></p>
+</section>
+
+<section id="sound" tabindex="-1" aria-labelledby="soundT">
+  <h2 id="soundT">Sound</h2>
+  <p class="intro">Sound is air pressure that goes up and down. The computer measures it thousands of times a second and keeps every result. One result is called a sample. Here a sample is an <span class="m">int16_t</span>, which takes two bytes.</p>
+  <div class="bench">
+    <div>
+      <div class="controls first"><div class="pick" id="channels" role="group" aria-label="Channels"></div><button class="plain" id="hear" aria-pressed="false">Hear it</button><button class="plain" id="waveReset">Smooth wave</button></div>
+      <svg id="wave" viewBox="0 0 640 230" role="group" aria-label="16 samples of a wave"></svg>
+      <h3 class="sub">In memory</h3>
+      <div class="strip" id="soundStrip" data-rove></div>
+      <p class="note" id="soundSay"></p>
+    </div>
+    <div class="side">
+      <h3 id="sampleName"></h3>
+      <input type="range" id="loud" min="-32768" max="32767" step="1" aria-label="Value of this sample">
+      <div class="steps" id="sampleSteps"></div>
+      <h3 class="sub">How large is a minute?</h3>
+      <div class="row"><select id="quality" aria-label="Quality"><option value="8000,16,1">Phone call</option><option value="44100,16,2" selected>Music CD</option><option value="96000,24,2">Studio</option></select></div>
+      <div class="steps" id="soundSize"></div>
+    </div>
+  </div>
+  <div class="box idea"><h3>Remember</h3><p>Sound in memory is a list of integers, taken at a steady pace. Stereo is two lists, mixed like a zip: left, right, left, right. Echo, bass and pitch are all arithmetic on this list.</p></div>
+  <!--CODE:sounds--><p class="next"><a href="code-to-cpu.html#type=sound">Follow a sample to the speaker</a></p>
+</section>
+
+<section id="video" tabindex="-1" aria-labelledby="videoT">
+  <h2 id="videoT">Video</h2>
+  <p class="intro">A video is a row of pictures, often 30 a second. Your eyes see brightness much better than color. So video keeps one brightness for each pixel (Y), but only one color for each block of four pixels (Cb and Cr). This layout is called 4:2:0.</p>
+  <div class="bench">
+    <div>
+      <div class="controls first"><button class="plain" id="filmPlay" aria-pressed="false">Play</button><label class="slide">Picture <input type="range" id="frame" min="0" max="6" step="1" value="2"></label><label class="tick"><input type="checkbox" id="changed" checked> Mark what changed</label></div>
+      <div class="screens"><figure><div class="screen" id="before"></div><figcaption>What was filmed</figcaption></figure><figure><div class="screen" id="after"></div><figcaption>After 4:2:0. Real pixels are so small that you do not notice</figcaption></figure></div>
+      <h3 class="sub">In memory</h3>
+      <div class="planes" id="planes"></div>
+    </div>
+    <div class="side">
+      <h3>One small picture</h3>
+      <div class="steps" id="frameSteps"></div>
+      <h3 class="sub">Compared with the picture before</h3>
+      <p id="changeSay" aria-live="polite"></p>
+      <h3 class="sub">One second of real video</h3>
+      <div class="steps"><span>1920 x 1080 x 3</span><b>6,220,800 bytes</b><span>x 30 pictures</span><b>187 MB</b><span>with 4:2:0</span><b>93 MB</b></div>
+    </div>
+  </div>
+  <div class="box idea"><h3>Remember</h3><p>Real video is squeezed much further. H.264, H.265 and AV1 store a full picture now and then, called an I-frame, and mostly only the changes in between. That is why jumping to the middle can take a moment: the player starts at the last full picture and applies every change since.</p></div>
+  <!--CODE:videos--><p class="next"><a href="code-to-cpu.html#type=video">Follow a frame to the screen</a></p>
+</section>
+
+<section id="video-audio" tabindex="-1" aria-labelledby="avT">
+  <h2 id="avT">Video with sound</h2>
+  <p class="intro">An MP4 or MKV file is a container. It holds small packets of video and small packets of sound, mixed in the order in which you need them. Every packet carries a time stamp, called PTS, that says when to show or play it.</p>
+  <div class="controls first"><button class="plain" id="reelPlay" aria-pressed="false">Play slowly</button><label class="slide">Time <input type="range" id="clock" min="0" max="133" step="1" value="40"></label><output id="clockSay" class="m"></output></div>
+  <div class="scroll"><svg id="reel" viewBox="0 0 1100 330" role="group" aria-label="Packets in time, and the same packets in the file"></svg></div>
+  <div class="bench even">
+    <div id="packetSide" aria-live="polite"></div>
+    <div><h3>Mixing and splitting</h3><p>The program that writes the file is the muxer. It sorts the packets by time. The player has a demuxer, which hands video to one decoder and sound to another. The player then compares the time stamps. If the picture is ahead of the sound, it waits.</p><p class="note">Sizes are those in the sample program. The table of contents (<span class="m">moov</span> in MP4) says where each packet starts, how large the picture is, and how fast to play. It may also stand at the end of the file.</p></div>
+  </div>
+  <div class="box idea"><h3>Remember</h3><p>A video file is like a small disk inside a file: a table of contents, and then bytes. The decoders turn those bytes back into the pictures and samples that you saw above.</p></div>
+  <!--CODE:video_sound--><p class="next"><a href="program-lab.html">Watch whole programs run, line by line</a></p>
+</section>
+</main>
+<footer><p class="note">The programs are in <span class="m">src/memory/</span>. Build one with <span class="m">clang++ -std=c++23 -O2 file.cpp</span>. The byte order shown here is that of Intel, AMD and Apple computers.</p></footer>
+<script>
+/*MODEL*/
+/*APP*/
+</script>
+</body>
+</html>
