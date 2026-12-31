@@ -1,0 +1,118 @@
+{
+"format": "illustrate/1",
+"starter": "free",
+"space": "xyz",
+"meta": {
+ "title": "Desktop computer",
+ "intro": "A desktop computer follows lists of tiny instructions. They sleep on the drive, wake up in memory, and the processor works through them one by one.",
+ "drawingLabel": "A tower computer with its side taken off, showing the motherboard, processor with cooler, memory sticks, drive, graphics card, power supply and fans."},
+"seen": 24,
+"cut": {"boxes": {"case": {"front": 3.9}, "cooler": {"from": [-9, 3, -3.95], "to": [-3.3, 10, 6]}}},
+"materials": {"shell": {"role": "graphite"}},
+"motion": {"play": {"seconds": 8}},
+"parts": [
+ {"id": "case", "name": "Case", "shapes": [
+  {"type": "solid", "form": "box", "name": "shell", "at": [0, 0, 0], "size": [21.5, 22.5, 10.6], "wall": 0.3, "round": 0.6, "cut": "case", "material": "shell", "holes": [{"side": "left", "at": [-10.75, 6.2, 0.4], "radius": 2.7}, {"side": "right", "at": [10.75, 5.6, 0], "radius": 2.7}, {"side": "right", "at": [10.75, -1.6, 0], "radius": 2.7}]},
+  {"type": "solid", "form": "rod", "name": "foot", "from": [-8.5, -11.15, -3.8], "to": [-8.5, -11.9, -3.8], "radius": 0.6, "repeat": {"count": 2, "step": [17, 0, 0]}, "mirror": "z", "material": "rubber"},
+  {"type": "solid", "form": "box", "name": "back-strut", "at": [-10.45, 6.2, 0.4], "size": [0.14, 5.7, 0.35], "material": "black"},
+  {"type": "solid", "form": "box", "name": "shroud", "at": [0, -5.9, -0.7], "size": [20.9, 0.25, 9.2], "material": "black"}]},
+ {"id": "board", "name": "Motherboard", "shapes": [
+  {"type": "solid", "form": "box", "name": "green-board", "at": [-3.6, 2.3, -4.5], "size": [12.2, 15.2, 0.2], "material": "circuit-board"},
+  {"type": "solid", "form": "rod", "name": "standoff", "from": [-9.2, -4.8, -5.1], "to": [-9.2, -4.8, -4.5], "radius": 0.2, "repeat": [{"count": 3, "step": [5.6, 0, 0]}, {"count": 3, "step": [0, 7, 0]}], "material": "brass"},
+  {"type": "solid", "form": "box", "name": "ports", "at": [-9.3, 6.4, -3.6], "size": [1.6, 5.6, 1.7], "material": "steel"},
+  {"type": "solid", "form": "box", "name": "power-stage", "at": [-7.8, 5.2, -4.2], "size": [0.6, 0.6, 0.5], "repeat": {"count": 6, "step": [0, 0.8, 0]}, "material": "graphite"},
+  {"type": "solid", "form": "rod", "name": "capacitor", "from": [-6.9, 5, -4.45], "to": [-6.9, 5, -3.7], "radius": 0.24, "repeat": {"count": 7, "step": [0, 0.7, 0]}, "material": "polished"},
+  {"type": "solid", "form": "box", "name": "chipset", "at": [0.4, -2.9, -4.2], "size": [1.7, 1.7, 0.5], "material": "graphite"},
+  {"type": "solid", "form": "box", "name": "small-chip", "at": [-8.6, 1.6, -4.3], "size": [0.6, 0.6, 0.25], "repeat": [{"count": 3, "step": [0, -1.8, 0]}, {"count": 2, "step": [9.2, -2.4, 0]}], "material": "black"},
+  {"type": "solid", "form": "box", "name": "slot", "at": [-4.8, -3.6, -4.2], "size": [7.6, 0.35, 0.5], "material": "black"},
+  {"type": "solid", "form": "box", "name": "power-plug", "at": [2, 1.6, -4.1], "size": [0.5, 2.6, 0.8], "material": "plastic-white"}]},
+ {"id": "cpu", "name": "Processor", "shapes": [
+  {"type": "solid", "form": "box", "name": "socket", "at": [-3.8, 6.2, -4.3], "size": [2.9, 2.9, 0.3], "material": "plastic-light"},
+  {"type": "solid", "form": "box", "name": "processor", "at": [-3.8, 6.2, -4.1], "size": [2.2, 2.2, 0.3], "round": 0.12, "material": "brass"},
+  {"type": "solid", "form": "box", "name": "die", "at": [-4.25, 6.2, -3.95], "size": [0.75, 1.2, 0.12], "material": "plastic-red"}]},
+ {"id": "cooler", "name": "Cooler", "shapes": [
+  {"type": "solid", "form": "box", "name": "cold-plate", "at": [-3.8, 6.2, -3.75], "size": [2, 2, 0.4], "cut": "cooler", "material": "copper"},
+  {"type": "solid", "form": "rod", "name": "heat-pipe", "from": [-3.1, 5.6, -3.75], "to": [-3.1, 5.6, 1.9], "radius": 0.18, "repeat": {"count": 2, "step": [0, 1.2, 0]}, "material": "copper"},
+  {"type": "solid", "form": "box", "name": "fin", "at": [-3.8, 6.2, -2.9], "size": [2.4, 4.6, 0.09], "repeat": {"count": 14, "step": [0, 0, 0.36]}, "cut": "cooler", "material": "polished"},
+  {"type": "solid", "form": "turned", "name": "fan-ring", "at": [-2.5, 6.2, -0.6], "toward": "right", "profile": [[2.3, 0], [2.45, 0], [2.45, 0.8], [2.3, 0.8]], "material": "black"}]},
+ {"id": "cooler-fan", "name": "Cooler fan", "move": {"turns": 0.6, "hinge": {"at": [-2.1, 6.2, -0.6], "toward": "right"}, "source": "a motor in its hub"}, "shapes": [
+  {"type": "solid", "form": "rod", "name": "hub", "from": [-2.62, 6.2, -0.6], "to": [-1.75, 6.2, -0.6], "radius": 0.7, "material": "plastic-light"},
+  {"type": "solid", "form": "box", "name": "cooler-blade", "at": [-2.1, 7.45, -0.6], "size": [0.1, 1.6, 1], "toward": "up", "spin": 30, "repeat": {"count": 7, "round": "right", "about": [-2.1, 6.2, -0.6]}, "material": "plastic-light"}]},
+ {"id": "ram", "name": "Memory", "shapes": [
+  {"type": "solid", "form": "box", "name": "memory-slot", "at": [0.2, 6.2, -4.2], "size": [0.4, 7.2, 0.5], "repeat": {"count": 4, "step": [0.62, 0, 0]}, "material": "black"},
+  {"type": "solid", "form": "box", "name": "memory-stick", "at": [0.2, 6.2, -3.25], "size": [0.12, 6.65, 1.7], "repeat": {"count": 2, "step": [1.24, 0, 0]}, "material": "plastic-yellow"},
+  {"type": "solid", "form": "box", "name": "memory-chip", "at": [0.2, 3.7, -3.15], "size": [0.34, 0.62, 0.95], "repeat": [{"count": 7, "step": [0, 0.83, 0]}, {"count": 2, "step": [1.24, 0, 0]}], "material": "black"}]},
+ {"id": "ssd", "name": "Drive", "shapes": [
+  {"type": "solid", "form": "box", "name": "drive", "at": [-4.2, 1.9, -4.1], "size": [4, 1.1, 0.12], "material": "plastic-blue"},
+  {"type": "solid", "form": "box", "name": "drive-socket", "at": [-6.3, 1.9, -4.15], "size": [0.4, 1.3, 0.6], "material": "black"},
+  {"type": "solid", "form": "box", "name": "flash-chip", "at": [-4.3, 1.9, -3.97], "size": [0.9, 0.8, 0.2], "repeat": {"count": 2, "step": [1.1, 0, 0]}, "material": "black"},
+  {"type": "solid", "form": "rod", "name": "drive-screw", "from": [-2.3, 1.9, -4.45], "to": [-2.3, 1.9, -3.95], "radius": 0.18, "material": "polished"}]},
+ {"id": "gpu", "name": "Graphics card", "shapes": [
+  {"type": "solid", "form": "box", "name": "card", "at": [-3.6, -3.55, -1.2], "size": [13.2, 0.16, 5.4], "material": "circuit-board"},
+  {"type": "solid", "form": "box", "name": "card-cover", "at": [-3.4, -4.4, -1.2], "size": [12.8, 1.5, 5.3], "round": 0.2, "material": "paint-green"},
+  {"type": "solid", "form": "box", "name": "screen-ports", "at": [-10.3, -4.2, -1.2], "size": [0.6, 1.7, 5], "material": "steel"},
+  {"type": "solid", "form": "turned", "name": "card-fan", "at": [-6.6, -4.4, 1.42], "toward": "front", "profile": [[0, 0], [0.55, 0], [0.55, 0.12], [0, 0.12]], "repeat": {"count": 3, "step": [3.3, 0, 0]}, "material": "polished"}]},
+ {"id": "psu", "name": "Power supply", "shapes": [
+  {"type": "solid", "form": "box", "name": "power-box", "at": [-6.6, -8.7, -0.6], "size": [7.2, 4.4, 7.6], "round": 0.2, "material": "plastic-grey"},
+  {"type": "solid", "form": "box", "name": "vent", "at": [-9.2, -8.7, 3.22], "size": [0.22, 3.2, 0.12], "repeat": {"count": 14, "step": [0.4, 0, 0]}, "material": "black"},
+  {"type": "solid", "form": "rod", "name": "psu-foot", "from": [-9, -11.05, -2.5], "to": [-9, -10.8, -2.5], "radius": 0.4, "repeat": {"count": 2, "step": [4.8, 0, 0]}, "material": "rubber"},
+  {"type": "solid", "form": "tube", "name": "power-cable", "path": [[-3.1, -8.4, -2], [4.6, -8.4, -2], [4.6, 1.6, -3.6], [2.1, 1.6, -3.6]], "radius": 0.3, "bend": 1.2, "material": "plastic-black"}]},
+ {"id": "back-fan", "name": "Back fan", "move": {"turns": 0.5, "hinge": {"at": [-10, 6.2, 0.4], "toward": "right"}, "source": "a motor in its hub"}, "shapes": [
+  {"type": "solid", "form": "rod", "name": "back-hub", "from": [-10.46, 6.2, 0.4], "to": [-9.6, 6.2, 0.4], "radius": 0.75, "material": "plastic-light"},
+  {"type": "solid", "form": "box", "name": "back-blade", "at": [-10, 7.6, 0.4], "size": [0.1, 1.8, 1.1], "toward": "up", "spin": 30, "repeat": {"count": 7, "round": "right", "about": [-10, 6.2, 0.4]}, "material": "plastic-light"}]},
+ {"id": "front-fans", "name": "Front fans", "shapes": [
+  {"type": "solid", "form": "turned", "name": "front-ring", "at": [9.6, 5.6, 0], "toward": "right", "profile": [[2.65, 0], [2.9, 0], [2.9, 0.9], [2.65, 0.9]], "repeat": {"count": 2, "step": [0, -7.2, 0]}, "material": "black"},
+  {"type": "solid", "form": "rod", "name": "front-hub", "from": [9.7, 5.6, 0], "to": [10.46, 5.6, 0], "radius": 0.75, "repeat": {"count": 2, "step": [0, -7.2, 0]}, "material": "plastic-light"},
+  {"type": "solid", "form": "box", "name": "fan-strut", "at": [10.4, 5.6, 0], "size": [0.12, 5.5, 0.3], "repeat": {"count": 2, "step": [0, -7.2, 0]}, "material": "black"},
+  {"type": "solid", "form": "box", "name": "front-blade", "at": [10.1, 7, 0], "size": [0.1, 1.8, 1.1], "toward": "up", "spin": 30, "repeat": [{"count": 7, "round": "right", "about": [10.1, 5.6, 0]}, {"count": 2, "step": [0, -7.2, 0]}], "material": "plastic-light"}]}
+],
+"flows": [
+ {"id": "load", "kind": "electric", "rate": "always", "path": [[-4.2, 1.9, -3.7], [-2, 1.9, -3.7], [-0.4, 3, -3.7], [-0.2, 6, -3.2]], "count": 36},
+ {"id": "fetch", "kind": "electric", "rate": "always", "path": [[0, 6.6, -3], [-1.6, 6.6, -3.6], [-3.2, 6.4, -3.6], [-4.2, 6.2, -3.7]], "count": 30},
+ {"id": "show", "kind": "electric", "rate": "always", "path": [[-4.2, 5.6, -3.7], [-4.8, 3, -3.7], [-4.8, -3.3, -3.6], [-6, -3.3, -1], [-10.2, -3.4, 1.6]], "count": 50},
+ {"id": "air", "kind": "cold", "rate": "always", "path": [[14, 5.6, 0.3], [9, 5.8, 0.4], [2.6, 6.2, 0.2], [-5.6, 6.3, 0.2], [-13.5, 6.2, 0.4]], "count": 70}
+],
+"labels": [
+ {"part": "ssd", "text": "Keeps your program when the power is off."},
+ {"part": "ram", "text": "Holds the running program and its data."},
+ {"part": "cpu", "text": "Reads instructions one by one and does them."},
+ {"part": "cooler", "text": "Carries heat away from the busy processor."},
+ {"part": "gpu", "text": "Turns numbers into the colours you see."},
+ {"part": "board", "text": "Joins every part with thin copper lines."},
+ {"part": "psu", "text": "Feeds every part with steady, low voltage."}],
+"names": [
+ {"part": "front-fans", "shape": "front-ring", "name": "Front fans"},
+ {"part": "back-fan", "name": "Back fan"},
+ {"part": "board", "shape": "ports", "name": "Ports"},
+ {"part": "board", "shape": "chipset", "name": "Chipset"},
+ {"part": "psu", "shape": "power-cable", "name": "Power cable"}],
+"steps": [
+ {"name": "Sleep", "caption": "Your finished program lies on the drive as a file, a long row of numbers.", "zone": ["ssd"], "lens": {"caption": "The drive and its chips", "look": ["drive", "flash-chip"]}},
+ {"name": "Load", "caption": "When you start it, the numbers are copied from the drive into memory.", "zone": ["ssd", "ram"], "flows": [{"flow": "load"}], "lens": {"caption": "The memory chips", "look": ["memory-chip"]}},
+ {"name": "Fetch", "caption": "The processor asks memory for the next instructions and a few numbers.", "zone": ["ram", "cpu"], "flows": [{"flow": "fetch"}], "lens": {"caption": "The processor in its socket", "look": ["processor", "die"]}},
+ {"name": "Work", "caption": "Inside its small chip, tiny switches add and compare those numbers.", "zone": ["cpu"], "lens": {"caption": "The die, where the switches are", "look": ["die"]}},
+ {"name": "Show", "caption": "Results go to the graphics card, which sends colours out to the screen.", "zone": ["cpu", "gpu"], "flows": [{"flow": "show"}], "lens": {"caption": "The screen ports", "look": ["screen-ports"]}},
+ {"name": "Cool", "caption": "All those switches make heat, so fans push cool air across the fins.", "zone": ["cooler", "cooler-fan", "back-fan", "front-fans"], "flows": [{"flow": "air"}], "lens": {"caption": "The fin stack and its fan", "look": ["fin"]}}],
+"likeness": {"size": [21.5, 23.2, 10.6], "of": "case", "knownBy": ["shell", "green-board", "memory-stick", "card-cover", "power-box", "fin"]},
+"boxes": [
+ {"title": "Woven programs", "kind": "related object", "captions": ["The Moon ships' computers kept their programs in wires threaded through tiny rings.", "A wire through a ring meant one, a ring without it zero."], "bookPicture": {"turn": -24, "tilt": 16, "ground": "none", "items": [{"prop": "made", "solids": [
+   {"shape": "ring", "size": [0.05, 0.016], "at": [-0.2, 0, 0], "rot": [0, 70, 0], "color": "dark"},
+   {"shape": "ring", "size": [0.05, 0.016], "at": [0, 0, 0], "rot": [0, 70, 0], "color": "dark"},
+   {"shape": "ring", "size": [0.05, 0.016], "at": [0.2, 0, 0], "rot": [0, 70, 0], "color": "dark"},
+   {"shape": "limb", "points": [[-0.34, 0.01, 0], [-0.2, 0.012, 0], [-0.1, 0.05, 0.04], [0, 0.1, 0.05], [0.1, 0.05, 0.04], [0.2, 0.012, 0], [0.34, 0.01, 0]], "radii": [0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008], "color": "red"},
+   {"shape": "limb", "points": [[-0.34, -0.03, 0], [-0.2, -0.015, 0], [0, -0.015, 0], [0.1, -0.05, 0.03], [0.2, -0.1, 0.05], [0.34, -0.06, 0.02]], "radii": [0.008, 0.008, 0.008, 0.008, 0.008, 0.008], "color": "blue"},
+   {"shape": "limb", "points": [[-0.34, -0.09, 0.02], [-0.2, -0.1, 0.05], [-0.1, -0.05, 0.03], [0, 0.0, 0], [0.2, 0.0, 0], [0.34, -0.01, 0]], "radii": [0.008, 0.008, 0.008, 0.008, 0.008, 0.008], "color": "yellow"}]}]},
+  "sources": [{"name": "IEEE Spectrum, Apollo's Rope Memory", "url": "https://spectrum.ieee.org/software-as-hardware-apollos-rope-memory", "quote": ["Programs for the Apollo Guidance Computer were encoded by painstakingly threading wires through tiny magnetic cores", "A core with wire threaded through the center represents a 1; an empty core represents a 0."]}]},
+ {"title": "Why memory forgets", "kind": "strip", "numbered": true, "bookPicture": {"height": 84, "turn": -18, "tilt": 20, "ground": "none", "items": [{"id": "bit", "prop": "bucket", "fill": 0.95, "drink": "water"}]},
+  "frames": [{"caption": "**One:** each bit is a tiny bucket full of charge.", "step": 2}, {"caption": "**Leak:** the charge slowly drains away by itself.", "change": {"bit": {"fill": 0.4}}}, {"caption": "**Top up:** so memory reads and refills it, always.", "change": {"bit": {"fill": 0.95, "turn": 24}}, "add": [{"prop": "flowArrow", "color": "blue", "width": 0.09, "points": [[-0.05, 0.75, 0], [0, 0.62, 0], [0, 0.42, 0]]}]}],
+  "sources": [{"name": "US patent 3,387,286, Field-effect transistor memory", "url": "https://patents.google.com/patent/US3387286A/en", "quote": ["it is necessary to periodically regenerate information stored in the memory", "can also be carried out by periodically reading out and rewriting all of the word positions in the array in sequence"]}]}],
+"facts": [
+ {"kind": "fun", "text": "In 1947 engineers found a moth stuck in their computer, and taped it into the logbook.", "bookPicture": {"turn": -20, "tilt": 38, "items": [{"prop": "notebook"}, {"prop": "made", "at": [0.075, 0.03, 0], "scale": 1, "solids": [
+ {"shape": "ball", "size": [0.007, 0.006, 0.026], "at": [0, 0.006, 0], "color": "brown"},
+ {"shape": "ball", "size": [0.007], "at": [0, 0.006, -0.028], "color": "dark"},
+ {"shape": "plate", "outline": [[0, -0.012], [0.04, -0.03], [0.05, -0.012], [0.03, 0.012], [0.004, 0.01]], "thickness": 0.003, "at": [0.002, 0.006, 0], "rot": [90, 0, 0], "color": "tan", "smooth": true},
+ {"shape": "plate", "outline": [[0, -0.012], [-0.04, -0.03], [-0.05, -0.012], [-0.03, 0.012], [-0.004, 0.01]], "thickness": 0.003, "at": [-0.002, 0.006, 0], "rot": [90, 0, 0], "color": "tan", "smooth": true},
+ {"shape": "limb", "points": [[0, 0.008, -0.03], [0.008, 0.012, -0.044], [0.014, 0.012, -0.052]], "radii": [0.0012, 0.0012, 0.0012], "color": "dark"},
+ {"shape": "limb", "points": [[0, 0.008, -0.03], [-0.008, 0.012, -0.044], [-0.014, 0.012, -0.052]], "radii": [0.0012, 0.0012, 0.0012], "color": "dark"}]}]}, "source": {"name": "Computer History Museum", "url": "https://www.computerhistory.org/tdih/September/9/", "quote": ["On September 9, 1947, a team of computer scientists and engineers reported a moth caught between the relay contacts of the Harvard Mark II computer", "They taped the dead moth into the logbook for the computer."]}}],
+"simplified": ["Most cables, screws and small parts are left out.", "The processor's chip really hides under a metal lid.", "Current is drawn as streaks; real signals cannot be seen."]
+}
