@@ -13,6 +13,20 @@ function boxes(arr, top, look, names) {
 }
 const arrow = (id, at, top, name, tone) => `<g data-id="${id}" class="glide" style="transform:translate(${boxX(at) + BOX / 2}px,${top}px)"><path d="M0 0L8 13H3V26H-3V13H-8Z" fill="${INK[tone][0]}"/><text y="42" ${middle} fill="${INK[tone][0]}" class="strong">${name}</text></g>`;
 
+// A box that keeps its place in the drawing by moving, so it can glide to a new one.
+const tile = (id, x, y, wide, high, text, [line, wash], more = '', bold = 1) => `<g data-id="${id}" class="glide" style="transform:translate(${x}px,${y}px)"><rect width="${wide}" height="${high}" fill="${wash}" stroke="${line}" stroke-width="${bold}"/><text x="${wide / 2}" y="${high / 2 + 5.5}" ${middle} class="${more}">${safeText(text)}</text></g>`;
+// An arrow from one point to another. `from` and `to` keep it away from what stands at its ends.
+function pointer(id, [x1, y1], [x2, y2], color, { width = 1.5, from = 0, to = 0, dash = false } = {}) {
+  const long = Math.hypot(x2 - x1, y2 - y1) || 1, dx = (x2 - x1) / long, dy = (y2 - y1) / long, tip = [x2 - dx * to, y2 - dy * to], back = [tip[0] - dx * 10, tip[1] - dy * 10], at = numbers => numbers.map(value => value.toFixed(1)).join(' ');
+  return `<g data-id="${id}"><path d="M${at([x1 + dx * from, y1 + dy * from])}L${at(back)}" stroke="${color}" stroke-width="${width}"${dash ? ' stroke-dasharray="6 5"' : ''}/><path d="M${at(tip)}L${at([back[0] - dy * 5, back[1] + dx * 5])}L${at([back[0] + dy * 5, back[1] - dx * 5])}Z" fill="${color}"/></g>`;
+}
+// A row of small boxes with a title in front, for waiting lines and results.
+function chips(id, title, x, y, list, tone, wide = 40) {
+  const start = x + title.length * 7.6 + 14;
+  return label(`${id}Title`, x, y + 19, title, 'class="dim"') + list.map((text, i) => tile(`${id}${i}`, start + i * (wide + 4), y, wide, 28, text, tone, 'mono small')).join('');
+}
+const PLAIN = ['#8d8d98', '#fff'], FAINT = ['#d5d5dc', '#f4f4f6'];
+
 // One row with a window on it. The bar below shows how full the limit is.
 function drawWindow(frame, lesson) {
   const { arr, from, to, sum, best, limit } = frame, wide = Math.max(EDGE * 2 + arr.length * BOX, 300), open = to >= from, bars = limit === undefined && Math.min(...arr) >= 0, top = bars ? 158 : 62, tallest = Math.max(...arr, 1);
