@@ -56,7 +56,7 @@ section { margin-top: 34px; } .asks { columns: 3 260px; column-gap: 26px; paddin
 </head>
 <body>
 <header>
-  <ul class="pages" aria-label="Pages"><li><a href="index.html" aria-current="page">Start</a></li><li><a href="code-to-cpu.html">Journey</a></li><li><a href="program-lab.html">Program lab</a></li><li><a href="speed-lab.html">Speed lab</a></li><li><a href="memory-layout.html">Memory layout</a></li></ul>
+  <ul class="pages" aria-label="Pages"><li><a href="index.html" aria-current="page">Start</a></li><li><a href="code-to-cpu.html">Journey</a></li><li><a href="program-lab.html">Program lab</a></li><li><a href="pattern-lab.html">Pattern lab</a></li><li><a href="speed-lab.html">Speed lab</a></li><li><a href="memory-layout.html">Memory layout</a></li></ul>
   <h1>See C++ run</h1>
   <p class="lead">Pages to click through, for people who learn with their eyes. What you see are real programs: compiled, run and recorded one instruction at a time.</p>
 </header>
@@ -74,15 +74,19 @@ section { margin-top: 34px; } .asks { columns: 3 260px; column-gap: 26px; paddin
     <svg viewBox="0 0 300 150" aria-hidden="true"><g stroke="#1a1a1a" fill="#fff"><rect x="8" y="14" width="124" height="52"/><rect x="8" y="76" width="124" height="60" stroke="#3d5fa8" stroke-width="2.5"/><rect x="190" y="40" width="100" height="64"/><rect x="62" y="98" width="58" height="26" fill="#d9ecdf"/><rect x="62" y="32" width="58" height="26" fill="#f8ecc6"/><rect x="200" y="66" width="27" height="26" fill="#f8ecc6"/><rect x="227" y="66" width="27" height="26" fill="#f8dfdb" stroke="#b5443c"/><rect x="254" y="66" width="27" height="26" fill="#f8ecc6"/></g><path d="M120 111C165 111 150 79 194 79" fill="none" stroke="#33704f" stroke-width="2.5"/><path d="M200 79l-9-5v10z" fill="#33704f"/><g font-size="13"><text x="14" y="28">main</text><text x="14" y="92">grow</text><text x="198" y="57">heap</text></g><g class="mono" font-size="13" text-anchor="middle"><text x="91" y="50">42</text><text x="213" y="84">10</text><text x="240" y="84">20</text><text x="267" y="84">30</text></g></svg>
     <span><b>2. Program lab</b><span>Walk through 19 recorded programs line by line: loops, calls, the heap, objects, and six famous mistakes. Or record your own.</span></span>
   </a>
+  <a class="card" href="pattern-lab.html">
+    <svg viewBox="0 0 300 150" aria-hidden="true"><g stroke="#8d8d98" fill="#fff"><rect x="24" y="66" width="26" height="36"/><rect x="62" y="78" width="26" height="24"/><rect x="100" y="48" width="26" height="54" fill="#f8ecc6"/><rect x="138" y="70" width="26" height="32" fill="#f8ecc6"/><rect x="176" y="34" width="26" height="68" fill="#f8ecc6"/><rect x="214" y="44" width="26" height="58"/><rect x="252" y="82" width="26" height="20"/></g><rect x="94" y="24" width="114" height="104" fill="none" stroke="#b5443c" stroke-width="4"/><g font-size="13" text-anchor="middle"><text x="37" y="119">Mon</text><text x="75" y="119">Tue</text><text x="113" y="119">Wed</text><text x="151" y="119">Thu</text><text x="189" y="119">Fri</text><text x="227" y="119">Sat</text><text x="265" y="119">Sun</text></g></svg>
+    <span><b>3. Pattern lab</b><span>Start from a real problem and find the pattern that solves it. Watch it work, race it against the slow way, and see when it fails.</span></span>
+  </a>
   <a class="card" href="speed-lab.html">
     <svg viewBox="0 0 300 150" aria-hidden="true"><g font-size="14"><text x="8" y="26">row by row</text><text x="8" y="84">column by column</text></g><rect x="8" y="34" width="18" height="24" fill="#d9ecdf" stroke="#33704f"/><rect x="8" y="92" width="276" height="24" fill="#f8dfdb" stroke="#b5443c"/></svg>
-    <span><b>3. Speed lab</b><span>The same sum, 16 times slower. See why, then measure your own computer in the browser.</span></span>
+    <span><b>4. Speed lab</b><span>The same sum, 16 times slower. See why, then measure your own computer in the browser.</span></span>
   </a>
   <a class="card" href="computer-cutaway.html">
     <svg viewBox="0 0 300 150" aria-hidden="true"><g stroke="#1a1a1a" stroke-width="1.5"><path d="M80 40L160 14L230 38L150 66Z" fill="#f1f1f4"/><path d="M80 40V118L150 144V66Z" fill="#fff"/><path d="M150 66V144L230 114V38Z" fill="#e4e4ea"/><path d="M92 56L138 73V103L92 86Z" fill="#d9ecdf"/><path d="M104 66L122 73V88L104 81Z" fill="#f8ecc6"/><path d="M92 95L138 112V126L92 109Z" fill="#dfe7f7"/></g></svg>
     <span><b>The real machine</b><span>A desktop computer in 3D, cut open. Turn it, take it apart, and find the parts that the journey visits.</span></span>
   </a>
-  <a class="card" href="memory-layout.html">
+  <a class="card wide" href="memory-layout.html">
     <svg viewBox="0 0 300 150" aria-hidden="true"><g stroke="#1a1a1a"><rect x="30" y="14" width="60" height="50" fill="#f8ecc6"/><rect x="90" y="14" width="60" height="50" fill="#dfe7f7"/><rect x="150" y="14" width="60" height="50" fill="#d9ecdf"/><rect x="210" y="14" width="60" height="50" fill="#f8dfdb"/><rect x="204" y="106" width="58" height="26" fill="#486921"/></g><g class="mono" font-size="22" text-anchor="middle"><text x="60" y="47">48</text><text x="120" y="47">69</text><text x="180" y="47">21</text><text x="240" y="47">3F</text></g><path d="M60 70L52 98M150 70V98M240 70L234 98" stroke="#8d8d98"/><g font-size="19" text-anchor="middle"><text x="50" y="126">Hi!?</text><text x="138" y="126">0.6305</text></g></svg>
     <span><b>Memory layout</b><span>The same bytes can be text, a number, a color or a sound. Change any value and watch its bytes.</span></span>
   </a>
@@ -98,6 +102,9 @@ section { margin-top: 34px; } .asks { columns: 3 260px; column-gap: 26px; paddin
     <li><a href="program-lab.html#p=recursion">Where do all the calls of a recursion live?</a></li>
     <li><a href="code-to-cpu.html#type=double&amp;step=11">Why is 0.1 + 0.2 not 0.3?</a></li>
     <li><a href="code-to-cpu.html#type=image&amp;step=14">How can numbers be a picture?</a></li>
+    <li><a href="pattern-lab.html#find">Which pattern solves my problem?</a></li>
+    <li><a href="pattern-lab.html#p=pack">Why not just try everything?</a></li>
+    <li><a href="pattern-lab.html#quiz">Do I recognize the pattern?</a></li>
     <li><a href="speed-lab.html#branch">Why is a sorted list faster?</a></li>
   </ul>
   <p class="note">Part of <a href="https://github.com/bbalouki/LearnCpp">LearnCpp</a>, a guide to modern C++. Everything runs in your browser.</p>
