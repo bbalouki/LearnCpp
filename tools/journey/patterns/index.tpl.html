@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern lab</title>
+<meta name="description" content="Start from a real problem and find the pattern that solves it: see the clue, watch it work, race it against the slow way, and learn when it fails.">
+<!-- Look and Cabin font (SIL Open Font License 1.1, Copyright 2018 The Cabin Project Authors) after the illustrate skill. -->
+<style>/*FONT*/
+/*BASE*/
+/*CSS*/</style>
+</head>
+<body>
+<header class="top">
+  <!--PAGES-->
+  <h1>Pattern lab</h1>
+  <p class="lead">Nobody will ask you for a "sliding window". They will ask for the busiest three days. This page helps you see the pattern behind the problem.</p>
+</header>
+<main>
+<section id="find" aria-labelledby="findT">
+  <h2 id="findT">What is your problem?</h2>
+  <div class="guide">
+    <div><h3>I have</h3><div id="have" class="list" role="group" aria-label="What you have"></div></div>
+    <div><h3>I want</h3><div id="want" class="list" role="group" aria-label="What you want"></div></div>
+    <div class="found" id="found" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="learn" aria-labelledby="problem">
+  <h2 class="small">Six problems, six patterns</h2>
+  <div class="cards" id="cards" role="group" aria-label="Choose a problem"></div>
+
+  <div class="tale">
+    <div><p class="kind" id="kind"></p><h2 id="problem"></h2><p class="story" id="story"></p><h3>The first idea</h3><p id="first"></p></div>
+    <div class="clues"><h3>The clues in the text</h3><dl id="clues"></dl><h3>The idea</h3><p class="big-idea" id="idea"></p></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="bar"><div class="pick" id="ways" role="group" aria-label="What to watch"></div><div class="pick" id="examples" role="group" aria-label="Examples"></div><form class="own" id="own"></form></div>
+    <p class="warn" id="warn" role="status"></p>
+    <div class="alarm" id="alarm" hidden></div>
+    <div class="view" id="view">
+      <div class="pictures"><div class="shot" id="shotA"><h3></h3><div class="tally"><b></b><span></span></div><div class="fit"><svg role="group"></svg></div></div><div class="shot" id="shotB" hidden><h3></h3><div class="tally"><b></b><span></span></div><div class="fit"><svg role="group"></svg></div></div><p class="result" id="result" role="status" hidden></p></div>
+      <div class="side" id="side">
+        <div class="say" id="say" aria-live="polite"></div>
+        <dl class="vars" id="vars" aria-label="Variables"></dl>
+        <pre class="code" id="code" tabindex="0" aria-label="The program"></pre>
+      </div>
+    </div>
+    <div class="player">
+      <button class="round" id="back" aria-label="One step back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2v12L5 8zM3 2h2v12H3z"/></svg></button><button class="round big" id="play" aria-label="Play"></button><button class="round" id="next" aria-label="One step on"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12l8-6zM11 2h2v12h-2z"/></svg></button>
+      <input type="range" id="time" min="0" value="0" aria-label="Step"><span id="when" class="note"></span>
+      <label class="tick"><input type="checkbox" id="ask" checked> Ask me first</label>
+      <label class="tick">Speed <select id="speed"><option value="1500">slow</option><option value="800" selected>normal</option><option value="250">fast</option></select></label>
+    </div>
+  </div>
+
+  <div class="after">
+    <div><h3>With more data</h3><p class="note" id="growSay"></p><input type="range" id="grow" min="0" max="100" value="100" aria-label="Amount of data"><div class="bars" id="bars"></div><p class="note">Counted for the worst case, at a billion steps a second.</p></div>
+    <div class="fails"><h3>When it fails</h3><p id="breaks"></p><div class="row" id="tryBreak"></div></div>
+  </div>
+
+  <h3 class="sub">The same pattern in other places</h3>
+  <div class="scroll"><table id="others"></table></div>
+
+  <div class="past"><h3>Where it comes from</h3><p id="history"></p><p class="note" id="sources"></p></div>
+</section>
+
+<section id="quiz" aria-labelledby="quizT">
+  <h2 id="quizT">Which pattern is this?</h2>
+  <p class="intro">Finding the pattern is the hard part, and it needs practice. Here are 16 new problems. Read one, and choose.</p>
+  <div class="card" id="card" aria-live="polite"></div>
+</section>
+</main>
+<footer><p class="note">The clever programs are in <span class="m">src/dsa/patterns.cpp</span>, and the slow ones in <span class="m">tools/journey/patterns/slow.cpp</span>. The steps on this page were compared with both programs, compiled and run.</p></footer>
+<script>
+/*DATA*/
+/*APP*/
+</script>
+</body>
+</html>
