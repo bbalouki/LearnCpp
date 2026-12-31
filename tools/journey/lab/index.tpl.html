@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program lab</title>
+<meta name="description" content="Watch real C++ programs run: loops, calls, the heap, and the mistakes everybody makes.">
+<!-- Look and Cabin font (SIL Open Font License 1.1, Copyright 2018 The Cabin Project Authors) after the illustrate skill. -->
+<style>/*FONT*/
+/*BASE*/
+/*CSS*/</style>
+</head>
+<body>
+<section id="code" aria-label="The program">
+  <!--PAGES-->
+  <h1>Program lab</h1>
+  <button id="pick" aria-haspopup="dialog"><b></b><span>Change program</span></button>
+  <div class="panes"><pre class="src" id="src" tabindex="0" aria-label="Source code"></pre><ol class="asm" id="asm" hidden aria-label="Machine instructions"></ol></div>
+</section>
+<main id="stage" aria-label="Memory of the program">
+  <div id="zoom"><button class="plain" id="zout" aria-label="Zoom out">&minus;</button><button class="plain" id="zin" aria-label="Zoom in">+</button><button class="plain" id="zfit">Fit</button></div>
+  <svg id="map" role="group" aria-label="Stack and heap"></svg>
+  <div id="hint">Scroll to zoom: close up you can see the bits. Click a value to ask what it is.</div>
+</main>
+<aside id="right"><div id="story" aria-live="polite"></div><div id="extra"></div></aside>
+<nav id="rail" aria-label="Time">
+  <div class="row" style="flex-wrap:nowrap"><button class="round" id="prev" aria-label="One step back"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M13 2v12L5 8zM3 2h2v12H3z"/></svg></button><button class="round big" id="play" aria-label="Play"></button><button class="round" id="next" aria-label="One step on"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 2v12l8-6zM11 2h2v12h-2z"/></svg></button><span id="when"></span></div>
+  <svg id="path" role="slider" tabindex="0" aria-label="Path through the program" aria-valuemin="0"></svg>
+  <div class="opts"><label><input type="checkbox" id="ask">Ask me first</label><label><input type="checkbox" id="deep">Machine code</label></div>
+</nav>
+<dialog id="shelf" closedby="any" aria-labelledby="shelfT"><header><strong id="shelfT">Choose a program</strong><button class="plain" data-close>Close</button></header><div class="in" id="shelfIn"></div></dialog>
+<dialog id="mine" closedby="any" aria-labelledby="mineT"><header><strong id="mineT">Your own code</strong><button class="plain" data-close>Close</button></header><div class="in" id="mineIn"></div></dialog>
+<script>
+/*DATA*/
+/*APP*/
+</script>
+</body>
+</html>
