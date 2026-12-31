@@ -194,7 +194,7 @@ class MedianFinder {
             max_heap.pop();
         } else if (min_heap.size() > max_heap.size()) {
             max_heap.push(min_heap.top());
-            max_heap.pop();
+            min_heap.pop();
         }
     }
     double findMedian() const {
