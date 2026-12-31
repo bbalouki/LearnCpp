@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From C++ to silicon</title>
+<meta name="description" content="Follow one value from the line you type to the transistors that work on it, for twelve kinds of data.">
+<!-- Look and Cabin font (SIL Open Font License 1.1, Copyright 2018 The Cabin Project Authors) after the illustrate skill. -->
+<style>/*FONT*/
+/*CSS*/</style>
+</head>
+<body>
+<aside id="left">
+  <!--PAGES-->
+  <h1>From C++ to silicon</h1>
+  <p>Follow one value from the line you type down to the switches that work on it, and back out again.</p>
+  <ul class="legend" aria-label="Colours">
+    <li><i class="V"></i>Your value</li><li><i class="C"></i>Instructions</li><li><i class="M"></i>Memory</li><li><i class="A"></i>Addresses</li><li><i class="R"></i>Registers</li><li><i class="N"></i>Unused</li>
+  </ul>
+  <div class="box"><h3 id="tl">1. Choose what to follow</h3><div class="types" role="radiogroup" aria-labelledby="tl" id="types"></div></div>
+  <div class="box"><h3>2. Change it</h3><div id="edit"></div></div>
+  <label class="askme"><input type="checkbox" id="askme">Ask me before each step</label>
+  <p class="note">Want loops, calls and the heap? They are in the <a href="program-lab.html">program lab</a>.</p>
+</aside>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs></svg>
+<main id="stage" aria-label="Zoomable map of the journey">
+  <div id="where"></div>
+  <div id="zoom"><button id="zout" aria-label="Zoom out">&minus;</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit">Fit</button><button id="zmap">Whole map</button></div>
+  <div id="world"></div>
+  <div id="hint">Scroll to zoom, drag to move, click anything to ask what it is</div>
+</main>
+<aside id="right" aria-live="polite">
+  <div id="story"></div>
+  <div id="clock" hidden></div>
+  <div id="insp"></div>
+</aside>
+<nav id="rail" aria-label="Steps">
+  <div class="nav"><button id="prev" aria-label="Previous step"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M13 2v12L5 8zM3 2h2v12H3z"/></svg></button><button id="play" aria-label="Play the journey"></button><button id="next" aria-label="Next step"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 2v12l8-6zM11 2h2v12h-2z"/></svg></button></div>
+  <ol id="steps"></ol>
+</nav>
+<dialog id="d3" closedby="any" aria-labelledby="d3t"><header><strong id="d3t">The real machine, cut open</strong><span class="row" style="gap:12px"><a href="computer-cutaway.html" target="_blank" rel="noopener">Open in its own tab</a><button class="plain" id="d3x">Close</button></span></header></dialog>
+<script>
+/*DATA*/
+/*MODEL*/
+/*APP*/
+</script>
+</body>
+</html>
