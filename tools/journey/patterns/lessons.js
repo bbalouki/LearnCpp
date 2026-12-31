@@ -1,4 +1,4 @@
-// The six stories. Words in {braces} are the clues, `clues` explains them in the same order.
+// The first stories, and what all of them share. Words in {braces} are the clues, `clues` explains them in the same order.
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const LESSONS = {
@@ -109,6 +109,7 @@ const LIMITS = { arr: { window: 14, budget: 14, pairs: 10, search: 15 }, items: 
 const numbersIn = text => (/^[\s,;]*(-?\d{1,4}([\s,;]+|$))+$/.test(text) ? text.match(/-?\d+/g).map(Number) : null);
 
 function readInput(id, typed) {
+  if (LESSONS[id].read) return LESSONS[id].read(typed);
   const wrong = message => ({ error: message });
   const whole = (name, low, high) => { const value = /^\s*-?\d{1,5}\s*$/.test(typed[name]) ? Number(typed[name]) : NaN; return value >= low && value <= high ? value : null; };
   if (id === 'pack') {
@@ -139,6 +140,7 @@ function readInput(id, typed) {
 }
 
 function exampleInput(id, example) {
+  if (LESSONS[id].read) return structuredClone(example);
   if (id === 'islands') return { grid: example.grid.map(row => [...row].map(cell => cell === '1')) };
   if (id === 'pack') return { items: example.items.map(([weight, value]) => ({ weight, value })), room: example.room };
   return { ...example, arr: [...example.arr] };
@@ -146,6 +148,7 @@ function exampleInput(id, example) {
 
 // What the fields should show for an input.
 function writeInput(id, input) {
+  if (LESSONS[id].write) return LESSONS[id].write(input);
   if (id === 'islands') return {};
   if (id === 'pack') return { weights: input.items.map(item => item.weight).join(', '), values: input.items.map(item => item.value).join(', '), room: input.room };
   const { arr, ...rest } = input;
@@ -160,3 +163,14 @@ const TRUTH = {
   pairs: ({ arr, target }) => arr.some((one, i) => arr.some((two, j) => i < j && one + two === target)),
   search: ({ arr, target }) => arr.indexOf(target),
 };
+
+// Everything about one pattern in one place: its steps, its picture, its text and how to read what people type.
+function addLesson(id, { steps, slow, picture, truth, ...lesson }) { TRACES[id] = [steps, slow]; PICTURES[id] = picture; LESSONS[id] = lesson; if (truth) TRUTH[id] = truth; }
+const refuse = error => ({ error });
+const wholeIn = (text, low, high) => { const value = /^\s*-?\d{1,5}\s*$/.test(text) ? Number(text) : NaN; return value >= low && value <= high ? value : null; };
+function readList(text, { least = 2, most, low = 1, high = 999 }) {
+  const arr = numbersIn(text);
+  if (!arr) return refuse('Type whole numbers with commas between them.');
+  if (arr.length < least || arr.length > most) return refuse(`Type ${least} to ${most} numbers.`);
+  return arr.some(value => value < low || value > high) ? refuse(`Use numbers from ${low} to ${high}.`) : { arr };
+}
