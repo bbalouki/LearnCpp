@@ -64,9 +64,11 @@ record it and build.
 ## Add a pattern
 
 1. Write the slow version in `patterns/slow.cpp`. The clever one belongs in `src/dsa/patterns.cpp`.
-2. Follow both programs step by step in `patterns/steps.js`, and draw a step in `patterns/draw.js`.
-3. Tell the story in `patterns/lessons.js`: the problem, the clues, other uses, the history with
-   sources, and when the pattern fails.
+2. Add a block to the file of its group: `patterns/rows.js`, `links.js`, `choices.js` or `streams.js`.
+   It follows both programs step by step, draws a step, and hands all of it to `addLesson`, together
+   with the story: the problem, the clues, other uses, the history with sources, and when it fails.
+3. Add the pattern to the guide and to the quiz in `patterns/guide.js`. The first six patterns are in
+   `steps.js`, `lessons.js` and `draw.js`, next to the parts that all patterns share.
 4. Name the functions in `patterns/listing.mjs`, add cases to `tests/patterns.test.mjs`, and build.
 
 The test compiles both programs and compares their answers with the steps on the page.
