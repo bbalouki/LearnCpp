@@ -19,7 +19,7 @@ function morph(old, fresh) {
   if (!fresh.children.length) { if (old.textContent !== fresh.textContent) old.textContent = fresh.textContent; return; }
   const known = new Map([...old.children].filter(child => child.dataset.id).map(child => [child.dataset.id, child]));
   [...fresh.children].forEach((child, i) => {
-    const now = old.children[i], same = child.dataset.id ? known.get(child.dataset.id) : now && !now.dataset.id && now.tagName === child.tagName ? now : undefined;
+    const now = old.children[i], twin = known.get(child.dataset.id), same = child.dataset.id ? (twin?.tagName === child.tagName ? twin : undefined) : now && !now.dataset.id && now.tagName === child.tagName ? now : undefined;
     if (!same) { old.insertBefore(child.cloneNode(true), now ?? null); return; }
     if (same !== now) old.insertBefore(same, now ?? null);
     morph(same, child);
@@ -34,28 +34,36 @@ function drawGuide() {
   const wishes = GUIDE[have][2], [, key, how, example] = wishes[want], pattern = PATTERNS[key];
   fill(byId('have'), buttons(GUIDE.map(([name, some], i) => [String(i), `${name}<small>${some}</small>`]), String(have)));
   fill(byId('want'), buttons(wishes.map(([name], i) => [String(i), name]), String(want)));
-  byId('found').innerHTML = `<span class="note">The pattern</span><h3>${pattern.name}</h3><p>${how}</p><p class="eg">For example: ${example.replace(/([^?])$/, '$1.')}</p>${pattern.see ? `<button type="button" class="plain main" data-see="${pattern.see}">Watch it work</button>` : '<span class="note">Not drawn here yet.</span>'}<p class="note">In patterns.cpp: <span class="m">${pattern.fn}</span></p>`;
+  byId('found').innerHTML = `<span class="note">The pattern</span><h3>${pattern.name}</h3><p>${how}</p><p class="eg">For example: ${example.replace(/([^?])$/, '$1.')}</p><button type="button" class="plain main" data-see="${key}">Watch it work</button><p class="note">In patterns.cpp: <span class="m">${pattern.fn}</span></p>`;
 }
 onPick('have', key => { have = Number(key); want = 0; drawGuide(); });
 onPick('want', key => { want = Number(key); drawGuide(); });
 document.addEventListener('click', event => { const button = event.target.closest('[data-see]'); if (button) { openLesson(button.dataset.see); byId('problem').scrollIntoView({ block: 'start' }); } });
 
-// The lesson
+// The lesson. The order and the groups are those of the guide.
 
-const IDS = Object.keys(LESSONS);
+const GROUPS = GUIDE.map(([name, , wishes]) => ({ name, ids: wishes.map(([, key]) => key) })), IDS = GROUPS.flatMap(group => group.ids);
+let group = 0;
+function drawCards() {
+  fill(byId('groups'), buttons(GROUPS.map(({ name, ids }, i) => [String(i), `${name} <small>${ids.length}</small>`]), String(group)));
+  fill(byId('cards'), GROUPS[group].ids.map(key => `<button type="button" data-k="${key}" aria-pressed="${key === S.id}"><b>${LESSONS[key].problem}</b><span>${LESSONS[key].pattern}</span></button>`).join(''));
+}
+onPick('groups', key => { group = Number(key); drawCards(); });
 const S = { id: 'window', input: null, example: 0, way: 'clever', broken: false, at: 0, timer: 0, runs: null, question: null, verdict: null };
 const lesson = () => LESSONS[S.id];
 
 function openLesson(id) {
   stop(); S.id = id; S.way = 'clever';
   const { pattern, problem, story, first, clues: hints, idea, roles, others, history, sources, breaks, broken, link, examples } = lesson(), words = story.match(/\{[^}]+\}/g).map(bare);
-  fill(byId('cards'), IDS.map(key => `<button type="button" data-k="${key}" aria-pressed="${key === id}"><b>${LESSONS[key].problem}</b><span>${LESSONS[key].pattern}</span></button>`).join(''));
+  group = GROUPS.findIndex(({ ids }) => ids.includes(id)); drawCards();
+  const next = IDS[(IDS.indexOf(id) + 1) % IDS.length];
+  byId('onward').innerHTML = `<button type="button" class="plain" data-see="${next}">Next problem: ${LESSONS[next].problem}</button>`;
   byId('kind').textContent = `The pattern: ${pattern}`; byId('problem').textContent = problem; byId('story').innerHTML = clues(story); byId('first').textContent = first; byId('idea').textContent = idea;
   byId('clues').innerHTML = hints.map((hint, i) => `<dt><mark>${words[i]}</mark></dt><dd>${safeText(hint)}</dd>`).join('');
   byId('others').innerHTML = `<thead><tr><th scope="col">The problem</th>${roles.map(role => `<th scope="col">${role}</th>`).join('')}</tr></thead><tbody>${others.map(([name, ...cells]) => `<tr><th scope="row">${safeText(name)}</th>${cells.map(cell => `<td>${safeText(cell)}</td>`).join('')}</tr>`).join('')}</tbody>`;
   byId('history').textContent = history; byId('sources').innerHTML = `Read more: ${sources.map(([name, url]) => `<a href="${url}">${name}</a>`).join(', ')}`;
   byId('breaks').textContent = breaks; byId('tryBreak').innerHTML = broken ? '<button type="button" class="plain" id="breakIt">Watch it fail</button>' : link ? `<a href="${link[1]}">${link[0]}</a>` : '';
-  byId('own').innerHTML = id === 'islands' ? '<span class="note">Click a cell to turn it into land or water.</span>' : lesson().fields.map(([name, text]) => `<label>${text} <input name="${name}" autocomplete="off" spellcheck="false"${['arr', 'weights', 'values'].includes(name) ? ' class="long"' : ' inputmode="numeric"'}></label>`).join('');
+  byId('own').innerHTML = id === 'islands' ? '<span class="note">Click a cell to turn it into land or water.</span>' : lesson().fields.map(([name, text]) => `<label>${text} <input name="${name}" autocomplete="off" spellcheck="false"${['arr', 'weights', 'values', 'edges', 'tree', 'lists', 'spans', 'words'].includes(name) ? ' class="long"' : ' inputmode="numeric"'}></label>`).join('');
   setInput(exampleInput(id, examples[0][1]), { example: 0 });
   drawGrow();
   if (location.hash !== `#p=${id}`) history_(`#p=${id}`);
@@ -100,7 +108,7 @@ function draw() {
   byId('play').innerHTML = S.timer ? '<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg>';
   byId('play').setAttribute('aria-label', S.timer ? 'Pause' : 'Play');
   const alarm = byId('alarm'); alarm.hidden = !S.broken;
-  if (S.broken) { const show = answer => typeof answer === 'boolean' ? (answer ? 'yes' : 'no') : S.id === 'search' && answer < 0 ? 'not there' : String(answer); alarm.innerHTML = `<span>The pattern says <b>${show(S.runs[0].answer)}</b>. The truth is <b>${show(TRUTH[S.id](S.input))}</b>. Step through it and watch where it goes wrong.</span><button type="button" class="plain" id="mend">Back to good input</button>`; }
+  if (S.broken) { const show = answer => lesson().show ? lesson().show(answer) : typeof answer === 'boolean' ? (answer ? 'yes' : 'no') : S.id === 'search' && answer < 0 ? 'not there' : String(answer); alarm.innerHTML = `<span>The pattern says <b>${show(S.runs[0].answer)}</b>. The truth is <b>${show(TRUTH[S.id](S.input))}</b>. Step through it and watch where it goes wrong.</span><button type="button" class="plain" id="mend">Back to good input</button>`; }
 }
 
 function drawSide(frame, before) {
@@ -188,10 +196,10 @@ const shuffle = list => { const mixedUp = [...list]; for (let i = mixedUp.length
 function newQuiz() { Object.assign(Q, { order: shuffle(QUIZ).map(([text, right, wrong, why]) => ({ text, right, why, all: shuffle([right, ...wrong]) })), at: 0, right: 0, done: 0, answer: null }); }
 function drawQuiz() {
   const one = Q.order[Q.at];
-  if (!one) { byId('card').innerHTML = `<p class="score">All done</p><p class="task">You found ${Q.right} of ${Q.order.length} patterns.</p><p>${Q.right > 13 ? 'You see the pattern behind the problem. Now look for them in your own code.' : 'Read the clues in the six lessons once more, then try again. The order will be different.'}</p><button type="button" class="plain main" data-k="again">Try again</button>`; return; }
-  const over = Q.answer !== null, { name, see, fn } = PATTERNS[one.right];
+  if (!one) { byId('card').innerHTML = `<p class="score">All done</p><p class="task">You found ${Q.right} of ${Q.order.length} patterns.</p><p>${Q.right > QUIZ.length - 4 ? 'You see the pattern behind the problem. Now look for them in your own code.' : 'Read the clues in the stories once more, then try again. The order will be different.'}</p><button type="button" class="plain main" data-k="again">Try again</button>`; return; }
+  const over = Q.answer !== null, { name } = PATTERNS[one.right];
   fill(byId('card'), `<p class="score">Problem ${Q.at + 1} of ${Q.order.length}${Q.done ? `, ${Q.right} of ${Q.done} right so far` : ''}</p><p class="task">${over ? clues(one.text) : bare(one.text)}</p><div class="row">${one.all.map(key => `<button type="button" class="plain${over && key === one.right ? ' right' : over && key === Q.answer ? ' wrong' : ''}" data-k="${key}"${over ? ' disabled' : ''}>${PATTERNS[key].name}</button>`).join('')}</div>`
-    + (over ? `<p><span class="verdict ${Q.answer === one.right ? 'yes' : 'no'}">${Q.answer === one.right ? 'Right.' : `It is ${name}.`}</span> ${safeText(one.why)}</p><div class="row"><button type="button" class="plain main" data-k="next">${Q.at + 1 < Q.order.length ? 'Next problem' : 'See the result'}</button>${see ? `<button type="button" class="link" data-see="${see}">Watch this pattern</button>` : `<span class="note">In patterns.cpp: <span class="m">${fn}</span></span>`}</div>` : ''));
+    + (over ? `<p><span class="verdict ${Q.answer === one.right ? 'yes' : 'no'}">${Q.answer === one.right ? 'Right.' : `It is ${name}.`}</span> ${safeText(one.why)}</p><div class="row"><button type="button" class="plain main" data-k="next">${Q.at + 1 < Q.order.length ? 'Next problem' : 'See the result'}</button><button type="button" class="link" data-see="${one.right}">Watch this pattern</button></div>` : ''));
   if (over) byId('card').querySelector('[data-k=next]').focus({ preventScroll: true });
 }
 onPick('card', key => {
