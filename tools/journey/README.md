@@ -7,6 +7,7 @@ These are the sources of the pages in `docs/`:
 | `index.html` | Start page | `start/` |
 | `code-to-cpu.html` | One value, from the source file to a transistor | `journey/` |
 | `program-lab.html` | Recorded programs, line by line, and your own code | `lab/`, `recorder/` |
+| `pattern-lab.html` | From a real problem to the pattern that solves it | `patterns/`, `src/dsa/patterns.cpp` |
 | `speed-lab.html` | Caches and branch prediction, with measurements | `speed/` |
 | `memory-layout.html` | How text, numbers, pictures, sound and video lie in memory | `memory/`, `src/memory/` |
 | `computer-cutaway.html` | A desktop computer in 3D | `cutaway/computer.json` |
@@ -19,11 +20,12 @@ You need [Node.js](https://nodejs.org) 22 or newer, and nothing else.
 
 ```sh
 node tools/journey/build.mjs          # all pages
-node tools/journey/build.mjs lab      # or journey, speed, memory, start
+node tools/journey/build.mjs lab      # or journey, patterns, speed, memory, start
 ```
 
-The program listings in `memory-layout.html` are read from `src/memory/`, so build that page
-again after you change one of those files.
+The program listings in `memory-layout.html` are read from `src/memory/`, and those in
+`pattern-lab.html` from `src/dsa/patterns.cpp`. Build the pages again after you change one of
+those files.
 
 `computer-cutaway.html` is not part of this build. It was made with the
 [Illustrate](https://github.com/bbalouki/illustrate) skill from `cutaway/computer.json`.
@@ -58,6 +60,16 @@ node tools/journey/speed/measure.mjs           # the timings, about a minute
 
 To add a lesson, put `name.cpp` into `lab/programs/`, describe it in `lab/lessons.js`,
 record it and build.
+
+## Add a pattern
+
+1. Write the slow version in `patterns/slow.cpp`. The clever one belongs in `src/dsa/patterns.cpp`.
+2. Follow both programs step by step in `patterns/steps.js`, and draw a step in `patterns/draw.js`.
+3. Tell the story in `patterns/lessons.js`: the problem, the clues, other uses, the history with
+   sources, and when the pattern fails.
+4. Name the functions in `patterns/listing.mjs`, add cases to `tests/patterns.test.mjs`, and build.
+
+The test compiles both programs and compares their answers with the steps on the page.
 
 ## Test
 
