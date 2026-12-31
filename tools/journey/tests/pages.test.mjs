@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { ROOT } from './load.mjs';
 
-const DOCS = path.join(ROOT, '..', '..', 'docs'), PAGES = ['index.html', 'code-to-cpu.html', 'program-lab.html', 'speed-lab.html', 'memory-layout.html'];
+const DOCS = path.join(ROOT, '..', '..', 'docs'), PAGES = ['index.html', 'code-to-cpu.html', 'program-lab.html', 'pattern-lab.html', 'speed-lab.html', 'memory-layout.html'];
 
 test('the pages in docs match their sources', () => {
   const ran = spawnSync(process.execPath, [path.join(ROOT, 'build.mjs'), '--check'], { encoding: 'utf8' });
